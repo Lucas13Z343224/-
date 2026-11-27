@@ -183,7 +183,7 @@ function assertLayout(body, banner, title, position = "fichier") {
   }
   assert.equal(e.title, title);
   assert.equal(e.color, ORANGE);
-  if (title !== "🎓 Formation dropshipping eBay & Etsy") assert.equal(e.footer, undefined); // seul le panneau formation a un pied de page
+  if (title !== "🔥 2 formations en 1 seul achat : eBay + Etsy") assert.equal(e.footer, undefined); // seul le panneau formation a un pied de page
   return e;
 }
 const withPosition = async (position, fn) => {
@@ -262,17 +262,18 @@ test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e
   assert.equal(posts.length, 2);
   assert.equal(body.embeds.length, 1); // plus d'encadré image : la vidéo la remplace
   assert.equal(body.components, undefined); // le bouton est sous la vidéo
-  const e = assertLayout(body, "banniere-formation", "🎓 Formation dropshipping eBay & Etsy");
-  // Texte proche d'un panneau de formation classique : titre, prix, lien, modules, groupe, mises à jour, bonus
-  assert.match(e.description, /^🇫🇷 Découvre notre formation complète sur le \*\*dropshipping eBay & Etsy\*\*/);
-  assert.match(e.description, /Prix : \*\*297 € \(paiement unique\)\*\*/);
-  assert.match(e.description, /Lien : \[découvrir la formation\]\(https:\/\/novaclub\.eu\/\)/);
-  assert.match(e.description, /\*\*4 modules\*\* de vidéos pas à pas/);
-  assert.ok(!/\d+ vidéos|\d h \d+/.test(e.description)); // aucun nombre de vidéos ni durée : la formation n'est pas terminée
-  assert.match(e.description, /\*\*groupe Discord privé\*\*/);
-  assert.match(e.description, /\*\*mises à jour gratuites\*\*/);
-  assert.match(e.description, /🎁 Bonus : \*\*1 mois offert\*\* de notre bot \*\*Nova Autopilot\*\*/);
-  assert.match(e.description, /97 €\/mois ou 247 €\/trimestre, sans engagement/);
+  const e = assertLayout(body, "banniere-formation", "🔥 2 formations en 1 seul achat : eBay + Etsy");
+  // Version « 2 formations en 1 seul achat » : chiffres eBay / Etsy / total, prix, lien, groupe, mises à jour, bonus
+  assert.match(e.description, /^🇫🇷 \*\*9 modules\*\*, \*\*37 vidéos\*\*, ~\*\*6h15\*\* de contenu pour vendre en dropshipping sur les deux plateformes/);
+  assert.match(e.description, /Prix : \*\*297 €\*\* \(paiement unique\)/);
+  assert.match(e.description, /Lien : \[découvrir la formation\]\(https:\/\/novaclub\.eu\)/);
+  assert.match(e.description, /📦 \*\*Formation eBay\*\* : 5 modules · 27 vidéos · ~4h15/);
+  assert.match(e.description, /🧡 \*\*Formation Etsy\*\* : 4 modules · 10 vidéos · ~2h00/);
+  assert.match(e.description, /Tu pars de zéro/);
+  assert.match(e.description, /👥 \*\*Groupe Discord privé\*\* réservé aux élèves/);
+  assert.match(e.description, /🔄 \*\*Mises à jour gratuites à vie\*\*/);
+  assert.match(e.description, /🎁 Bonus : \*\*1 mois offert\*\* de notre bot \*\*Nova Autopilot\*\*, puis 97 €\/mois ou 247 €\/trimestre, sans engagement\./);
+  assert.ok(e.description.endsWith("sans engagement.")); // le pied de page est un vrai footer, pas une ligne du texte
   assert.ok(!e.description.includes("[À COMPLÉTER]"));
   // pied de page : texte + logo (photo de profil du bot)
   assert.deepEqual(e.footer, { text: "NOVA CLUB | E-commerce", icon_url: "https://cdn.discordapp.com/avatars/400000000000000004/abc123.png?size=64" });
@@ -288,7 +289,7 @@ test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e
   assert.equal(btn.style, 5);
   assert.equal(btn.label, "Découvrir la formation");
   assert.equal(btn.emoji.name, "🚀");
-  assert.equal(btn.url, "https://novaclub.eu/");
+  assert.equal(btn.url, "https://novaclub.eu");
   assert.deepEqual(assetCalls, ["/banniere-formation-haut.gif", "/decouverte-formation.mp4"]);
 });
 
@@ -305,7 +306,7 @@ test("/panel-formation, video_mode « image » : retour en arrière (image dans 
     assert.equal(body.embeds.length, 2);
     assert.equal(body.embeds[1].color, ORANGE);
     assert.match(body.embeds[1].image.url, /decouverte-formation\.png\?v=4$/);
-    assert.equal(buttons(body)[0].url, "https://novaclub.eu/");
+    assert.equal(buttons(body)[0].url, "https://novaclub.eu");
     assert.deepEqual(assetCalls, ["/banniere-formation-haut.gif"]); // pas de vidéo lue
   }));
 
@@ -776,7 +777,7 @@ test("banner_position « haut_encadre » : menus et boutons restent sous le mess
     const rules = (await publish("panel-reglement")).body;
     assert.equal(rules.components[0].components[0].custom_id, "rules:accept");
     const formation = (await publish("panel-formation")).posts[1]; // le bouton est sous la vidéo
-    assert.equal(formation.components[0].components[0].url, "https://novaclub.eu/");
+    assert.equal(formation.components[0].components[0].url, "https://novaclub.eu");
   })));
 
 test("banner_position « haut_encadre » : la couleur du 1er encadré est réglable (banner_embed_color)", () =>
@@ -884,7 +885,7 @@ test("« fichier » : menus et boutons restent sous le message (dans payload_jso
     const rules = (await publish("panel-reglement")).body;
     assert.equal(rules.components[0].components[0].custom_id, "rules:accept");
     const formation = (await publish("panel-formation")).posts[1]; // vidéo + bouton lien
-    assert.equal(formation.components[0].components[0].url, "https://novaclub.eu/");
+    assert.equal(formation.components[0].components[0].url, "https://novaclub.eu");
     assert.equal(formation.__file.type, "video/mp4");
   }));
 

@@ -40,7 +40,7 @@ Pour `/annonce`, le ping (`@everyone` ou rôle) reste dans le **texte du message
 | `/panel-infos [salon]` | « 📌 Informations » : texte de bienvenue, salons utiles en liste cliquable, bannière `banniere-informations-haut.gif`. |
 | `/panel-reglement [salon]` | « 📜 Règlement du serveur » : règles numérotées, bannière `banniere-reglement-haut.gif`, bouton **J'ai lu et j'accepte** sous le message (donne le rôle Membre). |
 | `/panel-tickets [salon]` | « 🎫 Support — Nova Club » : liste des catégories (Support, Problème d'accès, Question sur la formation, Autre), consigne vers le salon questions, bannière `banniere-tickets-haut.gif`, et menu **Sélectionne la raison de ton ticket** (pas de bouton). |
-| `/panel-formation [salon]` | « 🎓 Formation dropshipping eBay & Etsy » : texte court (prix, lien, 4 modules, groupe privé, mises à jour, bonus Nova Autopilot) et **pied de page avec le logo « NOVA CLUB \| E-commerce »**, bannière `banniere-formation-haut.gif`, puis un **second message avec la vidéo de découverte** (`decouverte-formation.mp4`, lecteur Discord) et le bouton **🚀 Découvrir la formation** dessous. |
+| `/panel-formation [salon]` | « 🔥 2 formations en 1 seul achat : eBay + Etsy » : texte court (9 modules, 37 vidéos, ~6h15 ; eBay 5 modules / 27 vidéos / ~4h15 ; Etsy 4 modules / 10 vidéos / ~2h00 ; prix, lien, groupe privé, mises à jour, bonus Nova Autopilot) et **pied de page avec le logo « NOVA CLUB \| E-commerce »**, bannière `banniere-formation-haut.gif`, puis un **second message avec la vidéo de découverte** (`decouverte-formation.mp4`, lecteur Discord) et le bouton **🚀 Découvrir la formation** dessous. |
 | `/panel-outils [salon]` | « 🛠️ Outils pour ton business » : liste modifiable (nom, description, lien), `banniere-outils-haut.gif`. |
 | `/panel-faq [salon]` | « ❓ FAQ » : une section par question, `banniere-faq-haut.gif`. |
 | `/panel-autopilot [salon]` | « 🤖 Nova Autopilot » : présentation de l'outil, `banniere-autopilot-haut.gif`, bouton lien. Aucune promesse de gains. |
@@ -495,7 +495,7 @@ L'encadré de `/panel-formation` se termine par un **pied de page** : le logo No
 - **Le logo** est, par défaut, la **photo de profil de ton bot** (le logo Nova Club de ton application Discord) : le bot la récupère tout seul à la publication, tu n'as rien à ajouter.
 - Pour un autre logo : mets une image **carrée** (par exemple 128×128, PNG) dans `public/` (`logo-nova-club.png`) et renseigne `formation.footer_icon_url` dans `config.json` avec `https://nova-club-bot.novaclub.workers.dev/logo-nova-club.png`.
 - Pour changer le texte : `formation.footer_text`. Vide = pas de pied de page.
-- Le texte de l'encadré est dans `formation.description` : `{prix}` et `{lien}` y sont remplacés par `formation.prix` et `formation.lien`. Le prix et le lien viennent du site (297 €, 97 €/mois…) : change-les à la main si l'offre évolue. Le nombre de vidéos et la durée totale n'y figurent volontairement pas, puisque la formation n'est pas terminée : ajoute-les quand elle le sera.
+- Le texte de l'encadré est dans `formation.description` : `{prix}` et `{lien}` y sont remplacés par `formation.prix` et `formation.lien`. Les chiffres (9 modules, 37 vidéos, ~6h15, détail eBay / Etsy), le prix et le bonus sont écrits directement dans ce texte : modifie-les à la main quand la formation évolue. Le prix (297 €) est à confirmer avant publication.
 
 Les autres panneaux n'ont pas de pied de page.
 
