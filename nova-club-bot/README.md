@@ -497,7 +497,7 @@ L'outil `npm run banniere` convertit une bannière sans jamais modifier le fichi
 | Variante | Commande | Thème sombre | Thème clair |
 |---|---|---|---|
 | **Contour** (recommandé) | `npm run banniere -- public/banniere-formation-haut.gif --contour --appliquer` | identique, avec un trait orange fin autour de ce qui dépasse | le logo, la tuile eBay et la tuile Etsy ont leur propre contour orange : ils restent bien visibles sur le blanc |
-| **Fond plein** (recommandé) | `npm run banniere -- public/banniere-formation-haut.gif --appliquer` | identique à l'original | rectangle sombre propre, sans liseré ; l'arc et la tuile restent visibles |
+| Fond plein (essayé, jugé moins joli) | `npm run banniere -- public/banniere-formation-haut.gif --appliquer` | identique à l'original | rectangle sombre propre, sans liseré ; l'arc et la tuile restent visibles |
 | WebP animé | `npm run banniere -- public/banniere-formation-haut.gif --webp --appliquer` | identique | contours lissés, mais l'arc et la tuile blancs se fondent encore dans le blanc |
 
 - **Contour :** garde le fond transparent. L'outil repère le cadre orange de la bannière, puis dessine, sur chacune des images, un trait de la même couleur (`#fe701c`, 2 px) **uniquement autour des parties qui dépassent du cadre** (arc du logo, tuiles eBay et Etsy). L'intérieur du cadre n'est pas touché. Réglages : `--trait=#RRGGBB`, `--epaisseur=2`, et `--cadre=x0,y0,x1,y1,rayon` si le cadre n'est pas détecté. Crée `public/banniere-formation-haut-contour.gif`.
