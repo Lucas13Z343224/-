@@ -183,7 +183,7 @@ function assertLayout(body, banner, title, position = "fichier") {
   }
   assert.equal(e.title, title);
   assert.equal(e.color, ORANGE);
-  if (title !== "🔥 2 formations en 1 seul achat : eBay + Etsy") assert.equal(e.footer, undefined); // seul le panneau formation a un pied de page
+  if (title !== "🔥 Formation dropshipping eBay & Etsy") assert.equal(e.footer, undefined); // seul le panneau formation a un pied de page
   return e;
 }
 const withPosition = async (position, fn) => {
@@ -262,9 +262,10 @@ test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e
   assert.equal(posts.length, 2);
   assert.equal(body.embeds.length, 1); // plus d'encadré image : la vidéo la remplace
   assert.equal(body.components, undefined); // le bouton est sous la vidéo
-  const e = assertLayout(body, "banniere-formation", "🔥 2 formations en 1 seul achat : eBay + Etsy");
-  // Version « 2 formations en 1 seul achat » : chiffres eBay / Etsy / total, prix, lien, groupe, mises à jour, bonus
-  assert.match(e.description, /^🇫🇷 \*\*9 modules\*\*, \*\*37 vidéos\*\*, ~\*\*6h15\*\* de contenu pour vendre en dropshipping sur les deux plateformes/);
+  const e = assertLayout(body, "banniere-formation", "🔥 Formation dropshipping eBay & Etsy");
+  // Texte : 2 formations complémentaires, détail eBay / Etsy, prix, lien, groupe, mises à jour, bonus
+  assert.match(e.description, /^🇫🇷 Découvre nos \*\*2 formations complémentaires\*\* pour vendre en dropshipping sur \*\*eBay\*\* et sur \*\*Etsy\*\*/);
+  assert.ok(!e.description.includes("37 vidéos")); // pas de ligne de total dans cette version
   assert.match(e.description, /Prix : \*\*297 €\*\* \(paiement unique\)/);
   assert.match(e.description, /Lien : \[découvrir la formation\]\(https:\/\/novaclub\.eu\)/);
   assert.match(e.description, /📦 \*\*Formation eBay\*\* : 5 modules · 27 vidéos · ~4h15/);
