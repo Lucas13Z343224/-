@@ -492,17 +492,19 @@ La ligne invisible compte dans les limites de Discord (4096 caractères par text
 
 Sur le **thème clair**, une bannière GIF à marges transparentes s'affiche mal : le GIF ne gère la transparence qu'en « tout ou rien » (contours dentelés, liseré sombre), et les éléments blancs qui dépassent du cadre (arc du logo, tuile eBay) se fondent dans le blanc. Le bot ne peut pas détecter le thème de chaque personne : la correction se fait dans l'image.
 
-L'outil `npm run banniere` convertit une bannière sans jamais modifier le fichier d'origine. Deux variantes, testées sur une bannière d'essai (originale, fond plein et WebP, vues sur fond blanc et sur fond sombre) :
+L'outil `npm run banniere` convertit une bannière sans jamais modifier le fichier d'origine. Trois variantes :
 
 | Variante | Commande | Thème sombre | Thème clair |
 |---|---|---|---|
+| **Contour** (recommandé) | `npm run banniere -- public/banniere-formation-haut.gif --contour --appliquer` | identique, avec un trait orange fin autour de ce qui dépasse | le logo, la tuile eBay et la tuile Etsy ont leur propre contour orange : ils restent bien visibles sur le blanc |
 | **Fond plein** (recommandé) | `npm run banniere -- public/banniere-formation-haut.gif --appliquer` | identique à l'original | rectangle sombre propre, sans liseré ; l'arc et la tuile restent visibles |
 | WebP animé | `npm run banniere -- public/banniere-formation-haut.gif --webp --appliquer` | identique | contours lissés, mais l'arc et la tuile blancs se fondent encore dans le blanc |
 
+- **Contour :** garde le fond transparent. L'outil repère le cadre orange de la bannière, puis dessine, sur chacune des images, un trait de la même couleur (`#fe701c`, 2 px) **uniquement autour des parties qui dépassent du cadre** (arc du logo, tuiles eBay et Etsy). L'intérieur du cadre n'est pas touché. Réglages : `--trait=#RRGGBB`, `--epaisseur=2`, et `--cadre=x0,y0,x1,y1,rayon` si le cadre n'est pas détecté. Crée `public/banniere-formation-haut-contour.gif`.
 - **Fond plein :** crée `public/banniere-formation-haut-fond.gif`. La transparence est remplacée par la couleur `#1a1a1e`, qui est exactement le fond du thème sombre de Discord (mesuré sur tes captures) : en thème sombre, on ne voit aucune différence. Autre couleur : `--fond=#RRGGBB`.
-- **`--appliquer`** écrit le nouveau nom de fichier dans `config.json` (`banner_haut_url`, là où l'ancien nom est utilisé). Sans lui, l'outil crée seulement le fichier.
+- **`--appliquer`** écrit le nouveau nom de fichier dans `config.json` (`banner_haut_url`, là où l'ancien nom est utilisé ; il remplace aussi une variante déjà appliquée, par exemple `-fond` par `-contour`). Sans lui, l'outil crée seulement le fichier.
 - Ensuite : `npx wrangler deploy`, puis relance `/panel-formation` et regarde sur téléphone en thème clair **et** sombre.
-- **Revenir en arrière :** `npm run banniere -- public/banniere-formation-haut.gif --retablir` (ajoute `--webp` si tu avais choisi le WebP), puis `npx wrangler deploy`.
+- **Revenir à l'original :** `npm run banniere -- public/banniere-formation-haut.gif --retablir` (quelle que soit la variante appliquée), puis `npx wrangler deploy`.
 - Le bot sait joindre un fichier `.gif` ou `.webp` ; `npm run check-images` contrôle aussi les WebP.
 - L'outil utilise la bibliothèque `sharp` : lance `npm install` une fois (le test automatique correspondant est ignoré tant qu'elle n'est pas installée).
 - Les autres panneaux gardent leur bannière d'origine ; on pourra appliquer la même chose si le résultat te plaît.

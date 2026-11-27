@@ -1240,3 +1240,65 @@ test("la bannière convertie (.gif fond plein ou .webp) est jointe comme avant, 
     config.formation.banner_haut_url = old;
   }
 });
+
+// ── Contour orange autour des parties qui dépassent du cadre (--contour) ─────
+async function rawFrames(file) {
+  const meta = await sharp(file, { animated: true }).metadata();
+  const { data, info } = await sharp(file, { animated: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { data, W: info.width, PH: meta.pageHeight, pages: meta.pages, delay: meta.delay };
+}
+const isOrange = (d, o) => d[o + 3] === 255 && d[o] > 200 && d[o + 1] > 70 && d[o + 1] < 150 && d[o + 2] < 70;
+
+test("npm run banniere --contour : trait orange sur les parties qui dépassent, cadre et animation intacts", { skip: skipSharp }, async () => {
+  const { dir, run } = sandbox();
+  const out = run("--contour");
+  assert.match(out, /Cadre détecté/);
+  const orig = await rawFrames(join(dir, "banniere-formation-haut.gif"));
+  const res = await rawFrames(join(dir, "banniere-formation-haut-contour.gif"));
+  assert.equal(res.pages, orig.pages); // mêmes images, même taille, même vitesse
+  assert.equal(res.W, orig.W);
+  assert.equal(res.PH, orig.PH);
+  assert.deepEqual(res.delay, orig.delay);
+  // L'arc blanc dépasse à gauche du cadre (x < 24) : avant, aucun pixel orange là ; après, un trait orange l'entoure.
+  const countOutside = (r) => {
+    let n = 0;
+    for (let y = 0; y < r.PH; y++) for (let x = 0; x < 22; x++) if (isOrange(r.data, (y * r.W + x) * 4)) n++;
+    return n;
+  };
+  assert.equal(countOutside(orig), 0);
+  assert.ok(countOutside(res) > 20, "un trait orange doit entourer l'arc à l'extérieur du cadre");
+  // La tuile blanche dépasse au-dessus du cadre (y < 34) : même chose.
+  const countAbove = (r) => {
+    let n = 0;
+    for (let y = 0; y < 33; y++) for (let x = r.W - 100; x < r.W - 60; x++) if (isOrange(r.data, (y * r.W + x) * 4)) n++;
+    return n;
+  };
+  assert.equal(countAbove(orig), 0);
+  assert.ok(countAbove(res) > 10, "un trait orange doit entourer la tuile au-dessus du cadre");
+  // Le fond reste transparent (les coins hors cadre et les marges ne sont pas remplis).
+  let transparent = 0;
+  for (let i = 3; i < res.data.length; i += 4) if (res.data[i] === 0) transparent++;
+  assert.ok(transparent > res.W * res.PH * res.pages * 0.1);
+  // L'intérieur du cadre n'est pas touché : un point sombre au centre reste sombre et opaque.
+  const o = (100 * res.W + 300) * 4;
+  assert.equal(res.data[o + 3], 255);
+  assert.ok(res.data[o] < 40 && res.data[o + 1] < 40);
+});
+
+test("npm run banniere --contour : cadre introuvable → message clair ; --cadre le règle à la main", { skip: skipSharp }, async () => {
+  const { dir, run } = sandbox();
+  assert.throws(() => run("--contour", "--trait=#0000ff"), (e) => /Cadre orange introuvable/.test(String(e.stderr)));
+  const out = run("--contour", "--cadre=24,34,496,142,22");
+  assert.match(out, /x 24→496, y 34→142, coins 22/);
+  assert.ok(readFileSync(join(dir, "banniere-formation-haut-contour.gif")).length > 0);
+});
+
+test("npm run banniere --appliquer : remplace aussi une variante déjà appliquée (-fond → -contour)", { skip: skipSharp }, () => {
+  const { config, run } = sandbox();
+  run("--fond=#1a1a1e", "--appliquer");
+  assert.match(readFileSync(config, "utf8"), /banniere-formation-haut-fond\.gif/);
+  run("--contour", "--appliquer"); // une seule commande suffit, sans --retablir avant
+  assert.equal(JSON.parse(readFileSync(config, "utf8")).formation.banner_haut_url, "https://x.example/banniere-formation-haut-contour.gif");
+  run("--retablir");
+  assert.equal(JSON.parse(readFileSync(config, "utf8")).formation.banner_haut_url, "https://x.example/banniere-formation-haut.gif");
+});
