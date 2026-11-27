@@ -495,7 +495,7 @@ L'encadré de `/panel-formation` se termine par un **pied de page** : le logo No
 - **Le logo** est, par défaut, la **photo de profil de ton bot** (le logo Nova Club de ton application Discord) : le bot la récupère tout seul à la publication, tu n'as rien à ajouter.
 - Pour un autre logo : mets une image **carrée** (par exemple 128×128, PNG) dans `public/` (`logo-nova-club.png`) et renseigne `formation.footer_icon_url` dans `config.json` avec `https://nova-club-bot.novaclub.workers.dev/logo-nova-club.png`.
 - Pour changer le texte : `formation.footer_text`. Vide = pas de pied de page.
-- Le texte de l'encadré est dans `formation.description` : `{prix}` et `{lien}` y sont remplacés par `formation.prix` et `formation.lien`. Le prix, le lien et les chiffres (27 vidéos, 3 h 18, 97 €/mois…) viennent du site : change-les à la main si l'offre évolue.
+- Le texte de l'encadré est dans `formation.description` : `{prix}` et `{lien}` y sont remplacés par `formation.prix` et `formation.lien`. Le prix et le lien viennent du site (297 €, 97 €/mois…) : change-les à la main si l'offre évolue. Le nombre de vidéos et la durée totale n'y figurent volontairement pas, puisque la formation n'est pas terminée : ajoute-les quand elle le sera.
 
 Les autres panneaux n'ont pas de pied de page.
 
@@ -547,7 +547,7 @@ Tous les textes des panneaux ont été **refaits à partir de https://novaclub.e
 
 | Panneau | Ce qui vient du site |
 |---|---|
-| `/panel-formation` | 27 vidéos (3 h 18) en 4 modules, accès à vie, mises à jour gratuites, groupe privé Discord, eBay et Etsy, 1 mois de Nova Autopilot offert, modèles de fiches produit et de réponses SAV, **297 € paiement unique** |
+| `/panel-formation` | 4 modules de vidéos (le site annonce « 27 vidéos, 3 h 18 », chiffres non repris car la formation n'est pas terminée), accès à vie, mises à jour gratuites, groupe privé Discord, eBay et Etsy, 1 mois de Nova Autopilot offert, modèles de fiches produit et de réponses SAV, **297 € paiement unique** |
 | `/panel-autopilot` | ce que fait le bot (repère les best-sellers, crée les fiches produit, passe les commandes chez le fournisseur, renvoie les suivis sur eBay), 1 mois offert puis **97 €/mois ou 247 €/trimestre sans engagement**, accès par connexion Discord (`/connexion.html`) |
 | `/panel-faq` | les 7 questions du site (stock, première vente, Nova Autopilot, accès à vie, débutant, plateformes…) + « Comment accéder à Nova Autopilot ? », « Est-ce autorisé par les plateformes ? » et « Comment ouvrir un ticket ? » |
 | `/panel-outils` | Nova Autopilot, l'espace élève (connexion Discord) et la page de la formation |

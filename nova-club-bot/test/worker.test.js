@@ -267,7 +267,8 @@ test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e
   assert.match(e.description, /^🇫🇷 Découvre notre formation complète sur le \*\*dropshipping eBay & Etsy\*\*/);
   assert.match(e.description, /Prix : \*\*297 € \(paiement unique\)\*\*/);
   assert.match(e.description, /Lien : \[découvrir la formation\]\(https:\/\/novaclub\.eu\/\)/);
-  assert.match(e.description, /\*\*4 modules\*\* \(27 vidéos, 3 h 18\)/);
+  assert.match(e.description, /\*\*4 modules\*\* de vidéos pas à pas/);
+  assert.ok(!/\d+ vidéos|\d h \d+/.test(e.description)); // aucun nombre de vidéos ni durée : la formation n'est pas terminée
   assert.match(e.description, /\*\*groupe Discord privé\*\*/);
   assert.match(e.description, /\*\*mises à jour gratuites\*\*/);
   assert.match(e.description, /🎁 Bonus : \*\*1 mois offert\*\* de notre bot \*\*Nova Autopilot\*\*/);

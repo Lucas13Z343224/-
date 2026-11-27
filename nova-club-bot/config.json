@@ -141,7 +141,7 @@
     "_video_mode_aide": "\"apres\" = la vidéo (fichier .mp4 de public/) est envoyée dans un 2e message juste sous l'encadré, avec le bouton lien. \"image\" = retour en arrière : decouverte-formation.png dans un 2e encadré, bouton sous le message.",
     "video_url": "https://nova-club-bot.novaclub.workers.dev/decouverte-formation.mp4",
     "title": "🎓 Formation dropshipping eBay & Etsy",
-    "description": "🇫🇷 Découvre notre formation complète sur le **dropshipping eBay & Etsy**\n\nPrix : **{prix}**\nLien : [découvrir la formation]({lien})\n\nApprends à ouvrir ta boutique, choisir tes produits et expédier sans stock à travers **4 modules** (27 vidéos, 3 h 18), sur eBay comme sur Etsy.\n\nAvec cet achat, accède aussi au **groupe Discord privé** réservé aux élèves.\n\nProfite des **mises à jour gratuites** : les leçons suivent les plateformes.\n\n🎁 Bonus : **1 mois offert** de notre bot **Nova Autopilot** pour t'aider à gérer ta boutique (ensuite 97 €/mois ou 247 €/trimestre, sans engagement).",
+    "description": "🇫🇷 Découvre notre formation complète sur le **dropshipping eBay & Etsy**\n\nPrix : **{prix}**\nLien : [découvrir la formation]({lien})\n\nApprends à ouvrir ta boutique, choisir tes produits et expédier sans stock à travers **4 modules** de vidéos pas à pas, sur eBay comme sur Etsy.\n\nAvec cet achat, accède aussi au **groupe Discord privé** réservé aux élèves.\n\nProfite des **mises à jour gratuites** : les leçons suivent les plateformes.\n\n🎁 Bonus : **1 mois offert** de notre bot **Nova Autopilot** pour t'aider à gérer ta boutique (ensuite 97 €/mois ou 247 €/trimestre, sans engagement).",
     "prix": "297 € (paiement unique)",
     "lien": "https://novaclub.eu/",
     "button_label": "Découvrir la formation",
