@@ -3,6 +3,11 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
+import cfg from "../config.json" with { type: "json" };
+
+// Nom du fichier « -haut » utilisé par un panneau. Il peut changer si tu as lancé « npm run banniere --appliquer »
+// (banniere-formation-haut-fond.gif) : les tests suivent donc config.json au lieu d'un nom écrit en dur.
+const hautFile = (banner) => (banner === "banniere-formation" ? new URL(cfg.formation.banner_haut_url).pathname.split("/").pop() : `${banner}-haut.gif`);
 
 const GUILD = "100000000000000001";
 const USER = { id: "200000000000000002", username: "Élodie.Test", global_name: "Élodie" };
@@ -161,19 +166,19 @@ function assertLayout(body, banner, title, position = "fichier") {
     assert.deepEqual(body.attachments, [{ id: 0, filename: "banniere.gif" }]);
     assert.equal(body.__file.name, "banniere.gif");
     assert.equal(body.__file.type, "image/gif");
-    assert.equal(assetCalls[0], `/${banner}-haut.gif`); // lu dans les fichiers statiques, pas par une URL externe
+    assert.equal(assetCalls[0], `/${hautFile(banner)}`); // lu dans les fichiers statiques, pas par une URL externe
     assert.ok(!JSON.stringify(body).includes("workers.dev/banniere")); // aucun lien d'image dans le message
     e = body.embeds[0];
     assert.equal(e.image, undefined);
   } else if (position === "haut_encadre") {
     assert.equal(body.content, undefined);
     const [first, main] = body.embeds;
-    assert.deepEqual(first, { color: BAR, image: { url: `${HOST}${banner}-haut.gif?v=4` } }); // l'image, rien d'autre
+    assert.deepEqual(first, { color: BAR, image: { url: `${HOST}${hautFile(banner)}?v=4` } }); // l'image, rien d'autre
     e = main;
     assert.equal(e.image, undefined);
   } else if (position === "haut") {
     e = body.embeds[0];
-    assert.equal(body.content, `${HOST}${banner}-haut.gif?v=4`);
+    assert.equal(body.content, `${HOST}${hautFile(banner)}?v=4`);
     assert.ok(!body.content.includes("\n"));
     assert.equal(e.image, undefined);
   } else {
@@ -291,7 +296,7 @@ test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e
   assert.equal(btn.label, "Découvrir la formation");
   assert.equal(btn.emoji.name, "🚀");
   assert.equal(btn.url, "https://novaclub.eu");
-  assert.deepEqual(assetCalls, ["/banniere-formation-haut.gif", "/decouverte-formation.mp4"]);
+  assert.deepEqual(assetCalls, [`/${hautFile("banniere-formation")}`, "/decouverte-formation.mp4"]);
 });
 
 test("/panel-formation : le bouton lien n'est que dans le message de la vidéo", async () => {
@@ -308,7 +313,7 @@ test("/panel-formation, video_mode « image » : retour en arrière (image dans 
     assert.equal(body.embeds[1].color, ORANGE);
     assert.match(body.embeds[1].image.url, /decouverte-formation\.png\?v=4$/);
     assert.equal(buttons(body)[0].url, "https://novaclub.eu");
-    assert.deepEqual(assetCalls, ["/banniere-formation-haut.gif"]); // pas de vidéo lue
+    assert.deepEqual(assetCalls, [`/${hautFile("banniere-formation")}`]); // pas de vidéo lue
   }));
 
 test("/panel-formation : sans video_url → image de découverte (comme avant)", async () => {
@@ -334,7 +339,7 @@ test("vidéo : rien n'est publié si le fichier .mp4 est absent de public/", asy
 
 test("vidéo : trop lourde pour le serveur → message clair, rien n'est publié", async () => {
   await send({ type: 2, member: admin, channel_id: "1", attachment_size_limit: 10, app_permissions: String(BASE_PERMS), data: { name: "panel-formation" } });
-  assert.match(JSON.parse(originalEdit().body).content, /banniere-formation-haut\.gif|La vidéo|L'image/);
+  assert.match(JSON.parse(originalEdit().body).content, /banniere-formation-haut|La vidéo|L'image/);
   assert.ok(!calls.some((c) => c.method === "POST" && c.url.endsWith("/messages")));
 });
 
@@ -764,7 +769,7 @@ test("banner_position « haut_encadre » : tous les panneaux = encadré bannièr
     for (const [cmd, n] of Object.entries(PANEL_NAMES)) {
       const { body } = await publish(cmd);
       assert.equal(body.content, undefined, cmd);
-      assert.deepEqual(body.embeds[0], { color: BAR, image: { url: `${HOST}banniere-${n}-haut.gif?v=4` } }, cmd);
+      assert.deepEqual(body.embeds[0], { color: BAR, image: { url: `${HOST}${hautFile("banniere-" + n)}?v=4` } }, cmd);
       assert.ok(body.embeds[1].title && body.embeds[1].description, cmd);
       assert.equal(body.embeds[1].color, ORANGE, cmd);
       assert.equal(body.embeds[1].image, undefined, cmd);
@@ -798,7 +803,7 @@ test("banner_position « haut » + video_mode « image » : /panel-formation gar
     assert.equal(body.embeds.length, 2);
     assert.equal(body.embeds[0].image, undefined);
     assert.equal(body.embeds[1].image.url, `${HOST}decouverte-formation.png?v=4`);
-    assert.equal(body.content, `${HOST}banniere-formation-haut.gif?v=4`);
+    assert.equal(body.content, `${HOST}${hautFile("banniere-formation")}?v=4`);
   })));
 
 test("banner_position « haut » : tous les panneaux = adresse seule dans le contenu", () =>
@@ -806,7 +811,7 @@ test("banner_position « haut » : tous les panneaux = adresse seule dans le con
     withQuestionsChannel(async () => {
       for (const [cmd, n] of Object.entries(PANEL_NAMES)) {
         const { body } = await publish(cmd);
-        assert.equal(body.content, `${HOST}banniere-${n}-haut.gif?v=4`, cmd);
+        assert.equal(body.content, `${HOST}${hautFile("banniere-" + n)}?v=4`, cmd);
         assert.equal(body.embeds[0].image === undefined || cmd === "panel-formation", true, cmd);
       }
     }),
@@ -865,7 +870,7 @@ test("« fichier » : tous les panneaux = pièce jointe en multipart, un seul en
       assert.equal(body.__file.name, "banniere.gif", cmd);
       assert.equal(body.__file.type, "image/gif", cmd);
       assert.deepEqual(new Uint8Array(await body.__file.arrayBuffer()), GIF_BYTES, cmd); // octets lus dans ASSETS
-      assert.deepEqual(assetCalls, cmd === "panel-formation" ? [`/banniere-${n}-haut.gif`, "/decouverte-formation.mp4"] : [`/banniere-${n}-haut.gif`], cmd);
+      assert.deepEqual(assetCalls, cmd === "panel-formation" ? [`/${hautFile("banniere-" + n)}`, "/decouverte-formation.mp4"] : [`/${hautFile("banniere-" + n)}`], cmd);
       assert.equal(body.content, undefined, cmd); // pas de texte, donc pas de lien
       assert.equal(body.embeds.length, 1, cmd);
       assert.equal(body.embeds[0].color, ORANGE, cmd);
