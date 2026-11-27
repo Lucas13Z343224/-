@@ -34,6 +34,18 @@ async function readAsset(env, url, sizeLimit, kind = "banner") {
 
 const isDenied = (err) => err instanceof DiscordError && (err.code === 50013 || err.status === 403);
 
+// Icône du pied de page = photo de profil du bot (le logo Nova Club). Si Discord ne la donne pas, pas d'icône.
+async function setFooterIcon(env, payload) {
+  const footer = payload.embeds?.[0]?.footer;
+  if (!footer) return;
+  try {
+    const me = await discord(env, "GET", "/users/@me");
+    if (me?.id && me.avatar) footer.icon_url = `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png?size=64`;
+  } catch (err) {
+    console.error("photo de profil du bot", err);
+  }
+}
+
 /**
  * Publie `body` dans `channelId`. Renvoie { sent, attachment, video } :
  *  - `attachment` : nom de la bannière jointe (null s'il n'y en a pas) ;
@@ -41,8 +53,9 @@ const isDenied = (err) => err instanceof DiscordError && (err.code === 50013 || 
  * Tout est vérifié et lu AVANT d'envoyer le premier message (permission, fichiers, poids).
  */
 export async function publishMessage(env, interaction, channelId, body) {
-  const { _bannerFile, _video, ...payload } = body;
+  const { _bannerFile, _video, _footerIcon, ...payload } = body;
   const post = (opts) => discord(env, "POST", `/channels/${channelId}/messages`, opts);
+  if (_footerIcon) await setFooterIcon(env, payload);
   if (!_bannerFile && !_video) return { sent: await post({ body: payload }), attachment: null, video: null };
 
   // 1. Le bot doit pouvoir joindre des fichiers dans ce salon.

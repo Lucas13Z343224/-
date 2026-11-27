@@ -79,6 +79,7 @@ const ATTACH = 1n << 15n;
 const BASE_PERMS = (1n << 10n) | (1n << 11n) | (1n << 14n) | (1n << 15n) | (1n << 16n);
 let botSetup = { everyone: BASE_PERMS, botRole: 0n, overwrites: [] };
 const defaultRoutes = () => [
+  ["GET", /\/users\/@me$/, () => jsonRes({ id: "400000000000000004", avatar: "abc123" })],
   ["GET", /\/channels\/\d+$/, () => jsonRes({ id: "999000000000000000", permission_overwrites: botSetup.overwrites })],
   ["GET", /\/guilds\/\d+\/members\/\d+$/, () => jsonRes({ roles: ["777000000000000007"] })],
   ["GET", /\/guilds\/\d+\/roles$/, () => jsonRes([
@@ -182,7 +183,7 @@ function assertLayout(body, banner, title, position = "fichier") {
   }
   assert.equal(e.title, title);
   assert.equal(e.color, ORANGE);
-  assert.equal(e.footer, undefined);
+  if (title !== "🎓 Formation dropshipping eBay & Etsy") assert.equal(e.footer, undefined); // seul le panneau formation a un pied de page
   return e;
 }
 const withPosition = async (position, fn) => {
@@ -262,15 +263,18 @@ test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e
   assert.equal(body.embeds.length, 1); // plus d'encadré image : la vidéo la remplace
   assert.equal(body.components, undefined); // le bouton est sous la vidéo
   const e = assertLayout(body, "banniere-formation", "🎓 Formation dropshipping eBay & Etsy");
-  assert.match(e.description, /eBay\*\* et \*\*Etsy/);
-  assert.match(e.description, /27 vidéos/);
-  assert.match(e.description, /Groupe privé/);
-  assert.match(e.description, /1 mois de Nova Autopilot offert/);
-  assert.match(e.description, /297 € — paiement unique/);
-  assert.match(e.description, /\*\*04\*\* — Bonus/);
-  assert.match(e.description, /ne constituent pas une garantie de gain/);
+  // Texte proche d'un panneau de formation classique : titre, prix, lien, modules, groupe, mises à jour, bonus
+  assert.match(e.description, /^🇫🇷 Découvre notre formation complète sur le \*\*dropshipping eBay & Etsy\*\*/);
+  assert.match(e.description, /Prix : \*\*297 € \(paiement unique\)\*\*/);
+  assert.match(e.description, /Lien : \[découvrir la formation\]\(https:\/\/novaclub\.eu\/\)/);
+  assert.match(e.description, /\*\*4 modules\*\* \(27 vidéos, 3 h 18\)/);
+  assert.match(e.description, /\*\*groupe Discord privé\*\*/);
+  assert.match(e.description, /\*\*mises à jour gratuites\*\*/);
+  assert.match(e.description, /🎁 Bonus : \*\*1 mois offert\*\* de notre bot \*\*Nova Autopilot\*\*/);
+  assert.match(e.description, /97 €\/mois ou 247 €\/trimestre, sans engagement/);
   assert.ok(!e.description.includes("[À COMPLÉTER]"));
-  assert.ok(e.description.includes("https://novaclub.eu/"));
+  // pied de page : texte + logo (photo de profil du bot)
+  assert.deepEqual(e.footer, { text: "NOVA CLUB | E-commerce", icon_url: "https://cdn.discordapp.com/avatars/400000000000000004/abc123.png?size=64" });
   // 2e message : la vidéo en pièce jointe (lecteur natif) et le bouton lien dessous
   const v = posts[1];
   assert.deepEqual(v.attachments, [{ id: 0, filename: "decouverte-formation.mp4" }]);
@@ -1077,3 +1081,55 @@ test("largeur_invisible : valeur invalide ou 0 → rien n'est ajouté ; plafond 
   await withPadding(0, async () => assert.ok(!(await publish("panel-faq")).body.embeds[0].description.includes("\u2800")));
   await withPadding(5000, async () => assert.equal(lines((await publish("panel-faq")).body.embeds[0].description).at(-1), PAD(200)));
 });
+
+// ── Pied de page de /panel-formation ─────────────────────────────────────────
+test("seul /panel-formation a un pied de page ; les autres panneaux n'en ont pas", () =>
+  withQuestionsChannel(async () => {
+    for (const cmd of Object.keys(PANEL_NAMES)) {
+      const { body } = await publish(cmd);
+      assert.equal(body.embeds[0].footer?.text, cmd === "panel-formation" ? "NOVA CLUB | E-commerce" : undefined, cmd);
+    }
+  }));
+
+test("pied de page : le logo vient de la photo de profil du bot (une seule requête /users/@me)", async () => {
+  await publish("panel-formation");
+  assert.equal(calls.filter((c) => c.method === "GET" && c.url.endsWith("/users/@me")).length, 1);
+  assert.ok(!JSON.stringify(parseBody(calls.find((c) => c.method === "POST" && c.url.endsWith("/channels/999000000000000000/messages")).body)).includes("_footerIcon"));
+});
+
+test("pied de page : footer_icon_url (logo dans public/) remplace la photo de profil", async () => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  config.formation.footer_icon_url = "https://nova-club-bot.novaclub.workers.dev/logo-nova-club.png";
+  try {
+    const { body } = await publish("panel-formation");
+    assert.equal(body.embeds[0].footer.icon_url, `${HOST}logo-nova-club.png?v=4`);
+    assert.ok(!calls.some((c) => c.url.endsWith("/users/@me")));
+  } finally {
+    config.formation.footer_icon_url = "";
+  }
+});
+
+test("pied de page : si Discord ne donne pas la photo de profil, le panneau est publié avec le texte seul", async () => {
+  route("GET", /\/users\/@me$/, () => jsonRes({ message: "401: Unauthorized", code: 0 }, 401));
+  const { body } = await publish("panel-formation");
+  assert.deepEqual(body.embeds[0].footer, { text: "NOVA CLUB | E-commerce" });
+});
+
+test("pied de page : footer_text vide → aucun pied de page", async () => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  config.formation.footer_text = "";
+  try {
+    const { body } = await publish("panel-formation");
+    assert.equal(body.embeds[0].footer, undefined);
+    assert.ok(!calls.some((c) => c.url.endsWith("/users/@me")));
+  } finally {
+    config.formation.footer_text = "NOVA CLUB | E-commerce";
+  }
+});
+
+test("pied de page : présent aussi avec video_mode « image »", () =>
+  withVideoMode("image", async () => {
+    const { body } = await publish("panel-formation");
+    assert.equal(body.embeds[0].footer.text, "NOVA CLUB | E-commerce");
+    assert.match(body.embeds[0].footer.icon_url, /avatars\/400000000000000004\/abc123/);
+  }));

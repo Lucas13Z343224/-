@@ -141,31 +141,15 @@
     "_video_mode_aide": "\"apres\" = la vidéo (fichier .mp4 de public/) est envoyée dans un 2e message juste sous l'encadré, avec le bouton lien. \"image\" = retour en arrière : decouverte-formation.png dans un 2e encadré, bouton sous le message.",
     "video_url": "https://nova-club-bot.novaclub.workers.dev/decouverte-formation.mp4",
     "title": "🎓 Formation dropshipping eBay & Etsy",
-    "description": "**27 vidéos** pour ouvrir ta boutique, choisir tes produits et expédier sans stock, sur **eBay** et **Etsy**. **Un mois de Nova Autopilot offert.**",
-    "points": [
-      "📚 27 vidéos courtes (3 h 18) en 4 modules, sur eBay comme sur Etsy",
-      "♾️ Accès à vie, au rythme que tu veux",
-      "🔄 Mises à jour gratuites : les leçons suivent les plateformes",
-      "👥 Groupe privé : un salon Discord réservé aux élèves",
-      "🤖 1 mois de Nova Autopilot offert",
-      "🧾 Modèles de fiches produit et de réponses SAV"
-    ],
-    "details": "**Prix :** {prix}\n**Rejoindre la formation :** {lien}",
-    "prix": "297 € — paiement unique, pas d'abonnement sur la formation",
+    "description": "🇫🇷 Découvre notre formation complète sur le **dropshipping eBay & Etsy**\n\nPrix : **{prix}**\nLien : [découvrir la formation]({lien})\n\nApprends à ouvrir ta boutique, choisir tes produits et expédier sans stock à travers **4 modules** (27 vidéos, 3 h 18), sur eBay comme sur Etsy.\n\nAvec cet achat, accède aussi au **groupe Discord privé** réservé aux élèves.\n\nProfite des **mises à jour gratuites** : les leçons suivent les plateformes.\n\n🎁 Bonus : **1 mois offert** de notre bot **Nova Autopilot** pour t'aider à gérer ta boutique (ensuite 97 €/mois ou 247 €/trimestre, sans engagement).",
+    "prix": "297 € (paiement unique)",
     "lien": "https://novaclub.eu/",
     "button_label": "Découvrir la formation",
     "button_emoji": "🚀",
     "published": "✅ Le panneau de la formation a été publié dans {channel}.",
-    "points_title": "✨ Ce que tu obtiens",
-    "details_title": "💶 Prix et accès",
-    "programme_title": "📖 Le programme",
-    "modules": [
-      "**01** — Fonctionnement & création de la boutique",
-      "**02** — Analyse du marché & recherche de produits",
-      "**03** — Traitement des commandes & gestion de la boutique",
-      "**04** — Bonus"
-    ],
-    "disclaimer": "Les résultats présentés sur le site sont des témoignages individuels et ne constituent pas une garantie de gain."
+    "footer_text": "NOVA CLUB | E-commerce",
+    "footer_icon_url": "",
+    "_footer_aide": "Pied de page de l'encadré (logo + texte). footer_icon_url vide = le bot utilise sa propre photo de profil Discord (le logo Nova Club). Pour un autre logo : mets son adresse (image carrée dans public/, ex. https://nova-club-bot.novaclub.workers.dev/logo-nova-club.png). footer_text vide = pas de pied de page."
   },
   "outils": {
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-outils.gif",

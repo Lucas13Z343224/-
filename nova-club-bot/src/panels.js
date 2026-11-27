@@ -97,8 +97,9 @@ export function widthPadding() {
 }
 
 // Un encadré : titre, description (sections de texte), bannière en bas, barre de couleur.
-export function embed({ title, description, image }) {
+export function embed({ title, description, image, footer }) {
   const e = { title, description: `${description}${widthPadding()}`, color: COLOR };
+  if (footer?.text) e.footer = footer.icon_url ? { text: footer.text, icon_url: footer.icon_url } : { text: footer.text };
   if (image) e.image = { url: imageUrl(image) };
   return e;
 }
@@ -215,30 +216,25 @@ export function formationPanel() {
   const f = config.formation;
   const lien = checkUrl(f.lien, "formation.lien");
   const vars = { prix: f.prix, lien };
-  const points = f.points.map((p) => `• ${p}`).join("\n");
   const b = banner(f, "formation.banner");
-  const embeds = [
-    embed({
-      title: f.title,
-      description: join(
-        fill(f.description, vars),
-        section(f.points_title, points),
-        f.modules?.length && section(f.programme_title, f.modules.join("\n")),
-        section(f.details_title, fill(f.details, vars)),
-        f.disclaimer && `*${f.disclaimer}*`,
-      ),
-      image: b.image,
-    }),
-  ];
+  // Pied de page : texte + logo. Sans footer_icon_url, le logo est la photo de profil du bot (résolue à la publication).
+  const footer = f.footer_text ? { text: f.footer_text, icon_url: f.footer_icon_url ? imageUrl(f.footer_icon_url, "formation.footer_icon_url") : undefined } : null;
+  const embeds = [embed({ title: f.title, description: fill(f.description, vars), image: b.image, footer })];
   const button = row(linkButton(f.button_label, lien, f.button_emoji));
   // Vidéo de découverte : lecteur natif de Discord dans un SECOND message juste en dessous, avec le bouton lien.
   // `video_mode: "image"` (ou pas de video_url) = retour en arrière : l'image dans un 2e encadré, bouton sous le message.
   if (f.video_mode !== "image" && f.video_url) {
-    return message(embeds, undefined, b.content, b.bannerEmbed, b.file, { url: checkUrl(f.video_url, "formation.video_url"), components: [button] });
+    return withFooterIcon(message(embeds, undefined, b.content, b.bannerEmbed, b.file, { url: checkUrl(f.video_url, "formation.video_url"), components: [button] }), footer);
   }
   // Deuxième encadré : l'image de présentation en grande image.
   if (f.image_url) embeds.push({ color: COLOR, image: { url: imageUrl(f.image_url) } });
-  return message(embeds, [button], b.content, b.bannerEmbed, b.file);
+  return withFooterIcon(message(embeds, [button], b.content, b.bannerEmbed, b.file), footer);
+}
+
+// Sans adresse de logo, publish.js met la photo de profil du bot en icône du pied de page.
+function withFooterIcon(msg, footer) {
+  if (footer && !footer.icon_url) msg._footerIcon = true;
+  return msg;
 }
 
 export function outilsPanel() {
