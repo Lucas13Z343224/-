@@ -131,6 +131,6 @@ export async function attachmentLine(env, channelId, sent, filename) {
   const vars = { file: filename, type: att.content_type ?? "type inconnu", size: formatSize(att.size ?? 0) };
   const ext = filename.slice(filename.lastIndexOf(".")).toLowerCase();
   if (att.content_type !== (TYPES[ext] ?? att.content_type)) return fill(m.attachment_wrong_type, vars);
-  if (att.content_type !== "image/gif") return fill(m.image_ok, { file: filename });
+  if (att.content_type !== "image/gif" && att.content_type !== "image/webp") return fill(m.image_ok, { file: filename });
   return fill(att.flags & IS_ANIMATED_ATTACHMENT ? m.attachment_animated : m.attachment_static, vars);
 }

@@ -1136,3 +1136,102 @@ test("pied de page : présent aussi avec video_mode « image »", () =>
     assert.equal(body.embeds[0].footer.text, "NOVA CLUB | E-commerce");
     assert.match(body.embeds[0].footer.icon_url, /avatars\/400000000000000004\/abc123/);
   }));
+
+// ── Conversion des bannières (npm run banniere) : fond plein ou WebP animé ──
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+let sharp;
+try {
+  sharp = (await import("sharp")).default;
+} catch {
+  sharp = null; // npm install pas encore lancé : ces tests sont ignorés
+}
+const skipSharp = sharp ? false : "sharp non installé : lance npm install";
+const SCRIPT = fileURLToPath(new URL("../scripts/convertir-banniere.js", import.meta.url));
+const FIXTURE = fileURLToPath(new URL("./fixtures/banniere-transparente.gif", import.meta.url));
+
+async function alphaRange(file) {
+  const { data } = await sharp(file, { animated: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let min = 255;
+  for (let i = 3; i < data.length; i += 4) if (data[i] < min) min = data[i];
+  return min;
+}
+
+function sandbox() {
+  const dir = mkdtempSync(join(tmpdir(), "nova-ban-"));
+  copyFileSync(FIXTURE, join(dir, "banniere-formation-haut.gif"));
+  const config = join(dir, "config.json");
+  writeFileSync(config, JSON.stringify({ formation: { banner_haut_url: "https://x.example/banniere-formation-haut.gif" }, autre: { banner_haut_url: "https://x.example/banniere-faq-haut.gif" } }, null, 2) + "\n");
+  const run = (...args) => execFileSync(process.execPath, [SCRIPT, join(dir, "banniere-formation-haut.gif"), ...args], { env: { ...process.env, NOVA_CONFIG: config }, encoding: "utf8" });
+  return { dir, config, run };
+}
+
+test("npm run banniere : l'original est transparent, la version « fond » est entièrement opaque et garde les images", { skip: skipSharp }, async () => {
+  const { dir, run } = sandbox();
+  assert.equal(await alphaRange(join(dir, "banniere-formation-haut.gif")), 0); // l'original a des marges transparentes
+  const out = run("--fond=#1a1a1e");
+  assert.match(out, /Fond plein #1a1a1e/);
+  const file = join(dir, "banniere-formation-haut-fond.gif");
+  assert.equal(await alphaRange(file), 255); // plus aucun pixel transparent
+  const before = await sharp(join(dir, "banniere-formation-haut.gif"), { animated: true }).metadata();
+  const after = await sharp(file, { animated: true }).metadata();
+  assert.equal(after.pages, before.pages);
+  assert.equal(after.width, before.width);
+  assert.equal(after.pageHeight, before.pageHeight);
+  assert.deepEqual(after.delay, before.delay); // même vitesse d'animation
+  assert.equal(readFileSync(join(dir, "banniere-formation-haut.gif")).length > 0, true); // original conservé
+});
+
+test("npm run banniere --webp : WebP animé avec transparence progressive", { skip: skipSharp }, async () => {
+  const { dir, run } = sandbox();
+  run("--webp");
+  const file = join(dir, "banniere-formation-haut.webp");
+  const meta = await sharp(file, { animated: true }).metadata();
+  assert.equal(meta.format, "webp");
+  assert.equal(meta.pages, 20);
+  assert.equal(await alphaRange(file), 0); // la transparence est conservée
+});
+
+test("npm run banniere : couleur invalide ou fichier absent → message clair", { skip: skipSharp }, () => {
+  const { run } = sandbox();
+  assert.throws(() => run("--fond=rouge"), (e) => /Couleur invalide/.test(String(e.stderr)));
+  assert.throws(() => execFileSync(process.execPath, [SCRIPT], { encoding: "utf8", stdio: "pipe" }), (e) => /Indique le fichier/.test(String(e.stderr)));
+});
+
+test("npm run banniere --appliquer puis --retablir : config.json suit, seulement pour le fichier converti", { skip: skipSharp }, () => {
+  const { config, run } = sandbox();
+  run("--fond=#1a1a1e", "--appliquer");
+  let c = JSON.parse(readFileSync(config, "utf8"));
+  assert.equal(c.formation.banner_haut_url, "https://x.example/banniere-formation-haut-fond.gif");
+  assert.equal(c.autre.banner_haut_url, "https://x.example/banniere-faq-haut.gif"); // les autres panneaux ne bougent pas
+  run("--retablir");
+  c = JSON.parse(readFileSync(config, "utf8"));
+  assert.equal(c.formation.banner_haut_url, "https://x.example/banniere-formation-haut.gif");
+});
+
+test("la bannière convertie (.gif fond plein ou .webp) est jointe comme avant, avec la confirmation « animée »", async () => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  const old = config.formation.banner_haut_url;
+  try {
+    for (const [file, type, name] of [["banniere-formation-haut-fond.gif", "image/gif", "banniere.gif"], ["banniere-formation-haut.webp", "image/webp", "banniere.webp"]]) {
+      config.formation.banner_haut_url = `https://nova-club-bot.novaclub.workers.dev/${file}`;
+      route("POST", /999000000000000000\/messages$/, (call) => {
+        const p = parseBody(call.body);
+        return jsonRes({ id: "1", attachments: p.attachments ? [{ filename: name, content_type: type, flags: 1 << 5, size: 1000 }] : [] });
+      });
+      route("GET", /999000000000000000\/messages\/1$/, () => jsonRes({ id: "1", attachments: [{ filename: name, content_type: type, flags: 1 << 5, size: 1000 }] }));
+      const { posts, edit } = await publish("panel-formation");
+      assert.equal(posts[0].__file.type, type);
+      assert.equal(posts[0].__file.name, name);
+      assert.equal(assetCalls[0], `/${file}`);
+      assert.match(edit, new RegExp(`${name.replace(".", "\\.")} : pièce jointe reconnue par Discord \\(${type.replace("/", "\\/")}, animée`));
+      routes.length = 0;
+    }
+  } finally {
+    config.formation.banner_haut_url = old;
+  }
+});

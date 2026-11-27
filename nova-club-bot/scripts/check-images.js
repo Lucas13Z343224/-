@@ -52,6 +52,12 @@ function describe(name, bytes) {
     else if (gifFrames(bytes) < 2) problems.push("GIF NON animé (une seule image)");
   }
   if (name.endsWith(".png") && !isPng) problems.push("ce n'est pas un vrai fichier PNG");
+  const isWebp = name.endsWith(".webp");
+  if (isWebp) {
+    const ok = bytes.subarray(0, 4).toString("latin1") === "RIFF" && bytes.subarray(8, 12).toString("latin1") === "WEBP";
+    if (!ok) problems.push("ce n'est pas un vrai fichier WebP");
+    else if (!(bytes.subarray(12, 16).toString("latin1") === "VP8X" && bytes[20] & 0x02)) problems.push("WebP NON animé");
+  }
   const isMp4 = name.endsWith(".mp4");
   if (isMp4 && bytes.subarray(4, 8).toString("latin1") !== "ftyp") problems.push("ce n'est pas un vrai fichier MP4");
   if (bytes.length > MAX_ASSET_BYTES) problems.push(`trop lourd (${mb} Mo, maximum 25 Mo chez Cloudflare)`);

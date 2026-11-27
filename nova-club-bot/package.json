@@ -11,12 +11,14 @@
     "register": "node --env-file=.env scripts/register-commands.js",
     "invite": "node --env-file=.env scripts/invite-url.js",
     "test": "node --test",
-    "check-images": "node scripts/check-images.js"
+    "check-images": "node scripts/check-images.js",
+    "banniere": "node scripts/convertir-banniere.js"
   },
   "engines": {
     "node": ">=20.6"
   },
   "devDependencies": {
+    "sharp": "^0.35.5",
     "wrangler": "^4.147.0"
   }
 }

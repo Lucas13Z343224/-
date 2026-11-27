@@ -488,6 +488,25 @@ Pour la réactiver, mets par exemple `50`. Je ne peux pas mesurer le rendu dans 
 Après chaque changement : `npx wrangler deploy`, puis republie le panneau (les anciens messages ne changent pas). La largeur dépend un peu de l'appareil (ordinateur, téléphone) : vérifie sur les deux si tu peux.
 La ligne invisible compte dans les limites de Discord (4096 caractères par texte d'encadré) : le bot te prévient si c'est trop long.
 
+## Bannière sur fond blanc (thème clair de Discord)
+
+Sur le **thème clair**, une bannière GIF à marges transparentes s'affiche mal : le GIF ne gère la transparence qu'en « tout ou rien » (contours dentelés, liseré sombre), et les éléments blancs qui dépassent du cadre (arc du logo, tuile eBay) se fondent dans le blanc. Le bot ne peut pas détecter le thème de chaque personne : la correction se fait dans l'image.
+
+L'outil `npm run banniere` convertit une bannière sans jamais modifier le fichier d'origine. Deux variantes, testées sur une bannière d'essai (originale, fond plein et WebP, vues sur fond blanc et sur fond sombre) :
+
+| Variante | Commande | Thème sombre | Thème clair |
+|---|---|---|---|
+| **Fond plein** (recommandé) | `npm run banniere -- public/banniere-formation-haut.gif --appliquer` | identique à l'original | rectangle sombre propre, sans liseré ; l'arc et la tuile restent visibles |
+| WebP animé | `npm run banniere -- public/banniere-formation-haut.gif --webp --appliquer` | identique | contours lissés, mais l'arc et la tuile blancs se fondent encore dans le blanc |
+
+- **Fond plein :** crée `public/banniere-formation-haut-fond.gif`. La transparence est remplacée par la couleur `#1a1a1e`, qui est exactement le fond du thème sombre de Discord (mesuré sur tes captures) : en thème sombre, on ne voit aucune différence. Autre couleur : `--fond=#RRGGBB`.
+- **`--appliquer`** écrit le nouveau nom de fichier dans `config.json` (`banner_haut_url`, là où l'ancien nom est utilisé). Sans lui, l'outil crée seulement le fichier.
+- Ensuite : `npx wrangler deploy`, puis relance `/panel-formation` et regarde sur téléphone en thème clair **et** sombre.
+- **Revenir en arrière :** `npm run banniere -- public/banniere-formation-haut.gif --retablir` (ajoute `--webp` si tu avais choisi le WebP), puis `npx wrangler deploy`.
+- Le bot sait joindre un fichier `.gif` ou `.webp` ; `npm run check-images` contrôle aussi les WebP.
+- L'outil utilise la bibliothèque `sharp` : lance `npm install` une fois (le test automatique correspondant est ignoré tant qu'elle n'est pas installée).
+- Les autres panneaux gardent leur bannière d'origine ; on pourra appliquer la même chose si le résultat te plaît.
+
 ## Pied de page du panneau formation
 
 L'encadré de `/panel-formation` se termine par un **pied de page** : le logo Nova Club et le texte **NOVA CLUB | E-commerce**.
