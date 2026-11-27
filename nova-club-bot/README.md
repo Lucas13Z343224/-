@@ -27,7 +27,7 @@ Pour changer de mode : modifie `banner_position`, redéploie (`npx wrangler depl
 4. **relit le message** avec l'API et te dit dans le message de confirmation si le GIF est bien reconnu comme pièce jointe `image/gif` **animée**, par exemple
    `🎞️ banniere.gif : pièce jointe reconnue par Discord (image/gif, animée, 1,8 Mo).`
 
-Pour `/annonce`, le ping (`@everyone` ou rôle) reste dans le **texte du message**. `/panel-formation` garde `decouverte-formation.png` en grande image dans l'encadré.
+Pour `/annonce`, le ping (`@everyone` ou rôle) reste dans le **texte du message**. `/panel-formation` envoie en plus sa [vidéo de découverte](#vidéo-de-découverte-de-la-formation) dans un second message ; en mode `video_mode: "image"`, elle garde `decouverte-formation.png` en grande image dans l'encadré.
 
 > **Limites du mode `"fichier"`**
 > - **Place de l'image** : l'API ne dit pas où Discord dessine la pièce jointe. Elle est censée apparaître au-dessus de l'encadré ; **regarde le salon après la première publication**. Si elle s'affiche *sous* l'encadré, voir [Si la pièce jointe s'affiche sous l'encadré](#si-la-pièce-jointe-saffiche-sous-lencadré).
@@ -40,7 +40,7 @@ Pour `/annonce`, le ping (`@everyone` ou rôle) reste dans le **texte du message
 | `/panel-infos [salon]` | « 📌 Informations » : texte de bienvenue, salons utiles en liste cliquable, bannière `banniere-informations-haut.gif`. |
 | `/panel-reglement [salon]` | « 📜 Règlement du serveur » : règles numérotées, bannière `banniere-reglement-haut.gif`, bouton **J'ai lu et j'accepte** sous le message (donne le rôle Membre). |
 | `/panel-tickets [salon]` | « 🎫 Support — Nova Club » : liste des catégories (Support, Problème d'accès, Question sur la formation, Autre), consigne vers le salon questions, bannière `banniere-tickets-haut.gif`, et menu **Sélectionne la raison de ton ticket** (pas de bouton). |
-| `/panel-formation [salon]` | « 🎓 Formation dropshipping eBay & Etsy » : texte court avec prix et lien, bannière `banniere-formation-haut.gif`, `decouverte-formation.png` en grande image dans un encadré, bouton **🚀 Découvrir la formation** sous le message. |
+| `/panel-formation [salon]` | « 🎓 Formation dropshipping eBay & Etsy » : texte court avec prix et lien, bannière `banniere-formation-haut.gif`, puis un **second message avec la vidéo de découverte** (`decouverte-formation.mp4`, lecteur Discord) et le bouton **🚀 Découvrir la formation** dessous. |
 | `/panel-outils [salon]` | « 🛠️ Outils pour ton business » : liste modifiable (nom, description, lien), `banniere-outils-haut.gif`. |
 | `/panel-faq [salon]` | « ❓ FAQ » : une section par question, `banniere-faq-haut.gif`. |
 | `/panel-autopilot [salon]` | « 🤖 Nova Autopilot » : présentation de l'outil, `banniere-autopilot-haut.gif`, bouton lien. Aucune promesse de gains. |
@@ -58,7 +58,7 @@ Les images sont dans le dossier [`public/`](public/) et servies gratuitement par
 par exemple `https://nova-club-bot.novaclub.workers.dev/banniere-tickets.gif`. La page « en ligne ✅ » reste à la racine.
 Le bot ajoute `?v=4` à ces adresses quand il publie (réglage `images_version`) : cela force Discord à recharger une image que tu as remplacée.
 
-> **Tu mets à jour un bot déjà installé ?** Va directement à la section [Mise à jour : textes issus du site](#mise-à-jour--textes-issus-du-site).
+> **Tu mets à jour un bot déjà installé ?** Va directement à la section [Mise à jour : vidéo de découverte](#mise-à-jour--vidéo-de-découverte).
 
 ---
 
@@ -83,7 +83,7 @@ Le bot ajoute `?v=4` à ces adresses quand il publie (réglage `images_version`)
 17. [Déploiement automatique depuis GitHub](#17-déploiement-automatique-depuis-github)
 18. [Ce que cette méthode ne peut pas faire](#18-ce-que-cette-méthode-ne-peut-pas-faire)
 19. [Dépannage](#19-dépannage)
-20. [Mise à jour : textes issus du site](#mise-à-jour--textes-issus-du-site)
+20. [Mise à jour : vidéo de découverte](#mise-à-jour--vidéo-de-découverte)
 
 ---
 
@@ -355,10 +355,11 @@ banniere-faq-haut.gif                    banniere-faq.gif
 banniere-autopilot-haut.gif              banniere-autopilot.gif
 banniere-annonce-haut.gif                banniere-annonce.gif
 
-decouverte-formation.png   (image de /panel-formation, dans l'encadré, quelle que soit la position)
+decouverte-formation.mp4   (vidéo de /panel-formation, envoyée en pièce jointe)
+decouverte-formation.png   (ancienne image : utilisée seulement avec video_mode "image")
 ```
 
-`npm run check-images` ne contrôle que la série de la position choisie (plus `decouverte-formation.png`) : tant que tu es en `"fichier"`, `"haut_encadre"` ou `"haut"`, les anciennes bannières peuvent rester dans `public/` sans être vérifiées.
+`npm run check-images` ne contrôle que la série de la position choisie (plus `decouverte-formation.mp4`) : tant que tu es en `"fichier"`, `"haut_encadre"` ou `"haut"`, les anciennes bannières peuvent rester dans `public/` sans être vérifiées.
 
 - Vérifie-les avant de déployer : `npm run check-images -- --local` (présence, vrai GIF **animé**, poids).
 - Après le déploiement : `npm run check-images` télécharge chaque adresse en ligne et refait les mêmes contrôles.
@@ -486,6 +487,48 @@ Pour la réactiver, mets par exemple `50`. Je ne peux pas mesurer le rendu dans 
 
 Après chaque changement : `npx wrangler deploy`, puis republie le panneau (les anciens messages ne changent pas). La largeur dépend un peu de l'appareil (ordinateur, téléphone) : vérifie sur les deux si tu peux.
 La ligne invisible compte dans les limites de Discord (4096 caractères par texte d'encadré) : le bot te prévient si c'est trop long.
+
+## Vidéo de découverte de la formation
+
+`/panel-formation` publie **deux messages à la suite** :
+1. l'encadré de texte, avec la bannière jointe au-dessus ;
+2. juste en dessous, **la vidéo** (`public/decouverte-formation.mp4`) en pièce jointe, donc avec le **lecteur vidéo de Discord** (miniature + bouton lecture, lecture sans quitter Discord), et le bouton **🚀 Découvrir la formation** sous la vidéo.
+
+C'est le seul moyen fiable d'avoir un vrai lecteur **sous** l'encadré : une pièce jointe s'affiche toujours *au-dessus* des encadrés d'un même message, et un bot ne peut pas mettre une vidéo dans un encadré. Ce sont donc deux messages (supprime-les ensemble).
+
+À faire :
+1. Mets ta vidéo dans `nova-club-bot/public/` sous le nom **`decouverte-formation.mp4`** (ou un autre nom, à reporter dans `formation.video_url` de `config.json`).
+2. Format : **`.mp4` en H.264 + AAC**, sinon Discord ne la lit pas dans l'application.
+3. Poids : **moins de 20 Mo** (limite de Discord par fichier, plus haute seulement sur un serveur boosté ; le bot lit la limite réelle du serveur). Cloudflare accepte jusqu'à 25 Mo par fichier. Pour réduire une vidéo : 720p, 1 à 2 minutes, par exemple avec HandBrake.
+4. `npm run check-images -- --local` vérifie la présence, que c'est un vrai MP4 et son poids.
+
+Le bot vérifie **tout avant de publier** (permission « Joindre des fichiers », fichier présent, poids) : en cas de problème, rien n'est publié et un message clair explique quoi faire. Après publication, la confirmation indique ce que Discord a reconnu, par exemple
+`🎬 decouverte-formation.mp4 : vidéo reconnue par Discord (video/mp4, 1280×720, 1 min 12 s, 12,5 Mo).`
+
+Retour en arrière : `"video_mode": "image"` dans `formation` (une ligne), puis `npx wrangler deploy` et republie `/panel-formation` : l'image `decouverte-formation.png` revient dans un second encadré, bouton sous le message.
+
+> Je n'ai pas pu mesurer, sur l'offre gratuite de Cloudflare (10 ms de calcul par requête), l'envoi d'une vidéo proche de 20 Mo. Les envois de fichiers se font en grande partie hors temps de calcul, mais si `/panel-formation` échoue (« Worker exceeded resource limits » dans les journaux), compresse la vidéo ou passe `video_mode` à `"image"`.
+
+## Mise à jour : vidéo de découverte
+
+### 1. Fichiers à copier depuis le ZIP de la branche
+ZIP : https://github.com/Lucas13Z343224/-/archive/refs/heads/claude/pensive-mccarthy-0ubdwi.zip
+
+Copie depuis `nova-club-bot/` du ZIP vers ton dossier, en remplaçant : `config.json`, `README.md` et les dossiers `src/`, `scripts/` et `test/`.
+**Avant**, note ton `tickets.questions_channel_id` : le nouveau `config.json` le remet à `REMPLACE_PAR_ID_SALON_QUESTIONS`, remets ta valeur dedans.
+À garder : `.env`, `wrangler.toml`, `package.json`, `package-lock.json`, `public/`, `.github/…`, `node_modules/`, `.wrangler/`.
+
+### 2. Ajouter la vidéo
+Copie ton `.mp4` dans `public/` sous le nom `decouverte-formation.mp4`.
+
+### 3. Relancer
+```powershell
+npm test
+npm run check-images -- --local
+npx wrangler deploy
+npm run check-images
+```
+Pas besoin de `npm run register`. Puis republie `/panel-formation` et supprime l'ancien message.
 
 ## Textes issus du site
 

@@ -16,10 +16,16 @@ const HEAVY_BYTES = 10 * 1024 * 1024; // au-delà, Discord peut être lent à af
 const position = String(config.banner_position ?? "fichier").toLowerCase();
 const INACTIVE_KEY = position === "encadre" ? "banner_haut_url" : "banner_url";
 
+// Vidéo de /panel-formation : utilisée (fichier .mp4) sauf si video_mode vaut "image" ; sinon c'est le PNG qui l'est.
+const videoActive = config.formation?.video_mode !== "image" && Boolean(config.formation?.video_url);
+const DISCORD_DEFAULT_BYTES = 20 * 1024 * 1024; // limite d'envoi de Discord sans boost de serveur
+
 function collectUrls(obj, prefix = "", out = []) {
   for (const [key, value] of Object.entries(obj)) {
     const field = prefix ? `${prefix}.${key}` : key;
     if (field === "errors" || field === "media") continue;
+    if (field === "formation.video_url" && !videoActive) continue;
+    if (field === "formation.image_url" && videoActive) continue;
     if (key === INACTIVE_KEY) continue; // bannière de l'autre position : non utilisée, donc non vérifiée
     if (typeof value === "string" && key.endsWith("_url") && value) out.push({ field, url: value });
     else if (value && typeof value === "object") collectUrls(value, field, out);
@@ -46,9 +52,17 @@ function describe(name, bytes) {
     else if (gifFrames(bytes) < 2) problems.push("GIF NON animé (une seule image)");
   }
   if (name.endsWith(".png") && !isPng) problems.push("ce n'est pas un vrai fichier PNG");
+  const isMp4 = name.endsWith(".mp4");
+  if (isMp4 && bytes.subarray(4, 8).toString("latin1") !== "ftyp") problems.push("ce n'est pas un vrai fichier MP4");
   if (bytes.length > MAX_ASSET_BYTES) problems.push(`trop lourd (${mb} Mo, maximum 25 Mo chez Cloudflare)`);
   const info = isGif ? `${mb} Mo, ${gifFrames(bytes)} images` : `${mb} Mo`;
-  const warn = bytes.length > HEAVY_BYTES ? " (lourd : vise moins de 10 Mo pour un affichage rapide)" : "";
+  const warn = isMp4
+    ? bytes.length > DISCORD_DEFAULT_BYTES
+      ? " (plus de 20 Mo : Discord le refuse sauf sur un serveur boosté ; compresse la vidéo)"
+      : ""
+    : bytes.length > HEAVY_BYTES
+      ? " (lourd : vise moins de 10 Mo pour un affichage rapide)"
+      : "";
   return { problems, info: info + warn };
 }
 
@@ -96,7 +110,8 @@ for (const { field, url } of urls) {
       continue;
     }
     const { problems, info } = describe(name, Buffer.from(await res.arrayBuffer()));
-    if (!type.startsWith("image/")) problems.push(`type reçu « ${type} » au lieu d'une image`);
+    const okType = name.endsWith(".mp4") ? type.startsWith("video/") : type.startsWith("image/");
+    if (!okType) problems.push(`type reçu « ${type} » au lieu d'${name.endsWith(".mp4") ? "une vidéo" : "une image"}`);
     if (problems.length) errors++;
     console.log(`${problems.length ? "❌" : "✅"} ${url} — ${type}, ${info}${problems.length ? " — " + problems.join(", ") : ""}`);
   } catch (err) {

@@ -108,7 +108,7 @@ const section = (heading, body) => (heading ? `**${heading}**\n${body}` : body);
 const join = (...parts) => parts.filter(Boolean).join("\n\n");
 
 // Vérifie les limites de Discord avant l'envoi, avec un message clair.
-function message(embeds, components, content, bannerEmbed, bannerFile) {
+function message(embeds, components, content, bannerEmbed, bannerFile, video) {
   for (const e of embeds) {
     if ((e.title ?? "").length > EMBED_TITLE_MAX) {
       throw new UserError(fill(config.errors.embed_too_long, { max: EMBED_TITLE_MAX, size: e.title.length }));
@@ -121,6 +121,7 @@ function message(embeds, components, content, bannerEmbed, bannerFile) {
   if (total > EMBED_TOTAL_MAX) throw new UserError(fill(config.errors.embed_too_long, { max: EMBED_TOTAL_MAX, size: total }));
   const msg = { embeds: bannerEmbed ? [bannerEmbed, ...embeds] : embeds, allowed_mentions: { parse: [] } };
   if (content) msg.content = content;
+  if (video) msg._video = video; // 2e message avec la vidéo (retiré avant l'envoi : voir publish.js)
   if (bannerFile) msg._bannerFile = bannerFile; // retiré avant l'envoi (publish.js) : sert à joindre le fichier
   if (components?.length) msg.components = components;
   return msg;
@@ -229,9 +230,15 @@ export function formationPanel() {
       image: b.image,
     }),
   ];
+  const button = row(linkButton(f.button_label, lien, f.button_emoji));
+  // Vidéo de découverte : lecteur natif de Discord dans un SECOND message juste en dessous, avec le bouton lien.
+  // `video_mode: "image"` (ou pas de video_url) = retour en arrière : l'image dans un 2e encadré, bouton sous le message.
+  if (f.video_mode !== "image" && f.video_url) {
+    return message(embeds, undefined, b.content, b.bannerEmbed, b.file, { url: checkUrl(f.video_url, "formation.video_url"), components: [button] });
+  }
   // Deuxième encadré : l'image de présentation en grande image.
   if (f.image_url) embeds.push({ color: COLOR, image: { url: imageUrl(f.image_url) } });
-  return message(embeds, [row(linkButton(f.button_label, lien, f.button_emoji))], b.content, b.bannerEmbed, b.file);
+  return message(embeds, [button], b.content, b.bannerEmbed, b.file);
 }
 
 export function outilsPanel() {

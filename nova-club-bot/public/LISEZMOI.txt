@@ -8,7 +8,8 @@ Place ici les images du bot (elles seront publiques) :
   banniere-faq.gif
   banniere-autopilot.gif
   banniere-annonce.gif
-  decouverte-formation.png
+  decouverte-formation.mp4   (vidéo de /panel-formation : .mp4 H.264/AAC, moins de 20 Mo)
+  decouverte-formation.png   (ancienne image, mode video_mode "image")
 
 Après "npx wrangler deploy", chaque fichier est disponible à l'adresse
 https://nova-club-bot.novaclub.workers.dev/NOM-DU-FICHIER

@@ -137,6 +137,9 @@
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-formation.gif",
     "banner_haut_url": "https://nova-club-bot.novaclub.workers.dev/banniere-formation-haut.gif",
     "image_url": "https://nova-club-bot.novaclub.workers.dev/decouverte-formation.png",
+    "video_mode": "apres",
+    "_video_mode_aide": "\"apres\" = la vidéo (fichier .mp4 de public/) est envoyée dans un 2e message juste sous l'encadré, avec le bouton lien. \"image\" = retour en arrière : decouverte-formation.png dans un 2e encadré, bouton sous le message.",
+    "video_url": "https://nova-club-bot.novaclub.workers.dev/decouverte-formation.mp4",
     "title": "🎓 Formation dropshipping eBay & Etsy",
     "description": "**27 vidéos** pour ouvrir ta boutique, choisir tes produits et expédier sans stock, sur **eBay** et **Etsy**. **Un mois de Nova Autopilot offert.**",
     "points": [
@@ -268,7 +271,10 @@
     "attachment_animated": "🎞️ {file} : pièce jointe reconnue par Discord ({type}, animée, {size}).",
     "attachment_static": "⚠️ {file} : pièce jointe reconnue par Discord ({type}, {size}) mais NON signalée comme animée. Vérifie que le fichier de public/ est un vrai GIF animé (npm run check-images).",
     "attachment_wrong_type": "⚠️ {file} : Discord a reconnu la pièce jointe comme « {type} » au lieu de image/gif. Vérifie le fichier de public/.",
-    "attachment_missing": "⚠️ {file} : la pièce jointe n'apparaît pas dans le message relu. Regarde le salon ; si la bannière manque, passe banner_position à \"haut_encadre\"."
+    "attachment_missing": "⚠️ {file} : la pièce jointe n'apparaît pas dans le message relu. Regarde le salon ; si la bannière manque, passe banner_position à \"haut_encadre\".",
+    "video_ok": "🎬 {file} : vidéo reconnue par Discord ({type}, {details}).",
+    "video_wrong_type": "⚠️ {file} : Discord a reconnu la pièce jointe comme « {type} » au lieu de video/mp4 ({details}). Vérifie que c'est bien un .mp4 (H.264/AAC).",
+    "video_missing": "⚠️ {file} : la vidéo n'apparaît pas dans le message envoyé. Regarde le salon."
   },
   "images_version": "4",
   "_images_version_aide": "Ajouté à la fin des adresses d'images (?v=2) pour que Discord recharge une image remplacée. Quand tu remplaces une image par une nouvelle version, augmente ce nombre (3, 4…) et redéploie, puis republie les panneaux.",
@@ -347,6 +353,9 @@
     "missing_assets_binding": "⚙️ Le bot ne trouve pas ses images (binding ASSETS absent). Copie le fichier wrangler.toml de la dernière version (section [assets] avec binding = \"ASSETS\") puis relance npx wrangler deploy.",
     "banner_file_missing": "⚙️ Image introuvable dans public/ : {file}. Copie le fichier dans nova-club-bot/public/ puis relance npx wrangler deploy (npm run check-images -- --local vérifie les fichiers).",
     "banner_file_too_big": "⚠️ L'image {file} pèse {size}, plus que la limite d'envoi de Discord sur ce serveur ({limit}). Utilise un GIF plus léger.",
-    "publish_with_file_failed": "⛔ Discord a refusé l'envoi du message avec la bannière jointe. Vérifie que le bot a « Voir le salon », « Envoyer des messages », « Intégrer des liens » et « Joindre des fichiers » dans ce salon."
+    "publish_with_file_failed": "⛔ Discord a refusé l'envoi du message avec la bannière jointe. Vérifie que le bot a « Voir le salon », « Envoyer des messages », « Intégrer des liens » et « Joindre des fichiers » dans ce salon.",
+    "video_file_missing": "⚙️ Vidéo introuvable dans public/ : {file}. Copie le fichier .mp4 dans nova-club-bot/public/ puis relance npx wrangler deploy (npm run check-images -- --local vérifie les fichiers). Rien n'a été publié.",
+    "video_file_too_big": "⚠️ La vidéo {file} pèse {size}, plus que la limite d'envoi de Discord sur ce serveur ({limit}). Compresse-la (720p, moins de 20 Mo) puis redéploie. Rien n'a été publié.",
+    "video_publish_failed": "⚠️ Le panneau est publié, mais l'envoi de la vidéo a échoué (Discord a refusé le fichier : poids, format ou permissions). Supprime le message publié, vérifie que la vidéo est un .mp4 (H.264/AAC) de moins de 20 Mo, puis relance /panel-formation."
   }
 }

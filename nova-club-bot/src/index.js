@@ -19,7 +19,7 @@ import {
 } from "./discord.js";
 import { annonceFromSubmit, annonceModal, annonceSummary, isAnnonceModal } from "./annonce.js";
 import { PANELS, bannerUrlOf, mediaReport, ticketSelectRow, unfurlReport } from "./panels.js";
-import { attachmentLine, publishMessage } from "./publish.js";
+import { attachmentLine, publishMessage, videoLine } from "./publish.js";
 import { askCloseConfirmation, cancelClose, claimTicket, closeTicket, openTicket } from "./tickets.js";
 import { verifyDiscordRequest } from "./verify.js";
 
@@ -91,8 +91,9 @@ function mediaLine(item) {
 
 // Résumé de ce que Discord a lu après publication : images d'encadré (réponse immédiate) et
 // bannière du haut (Discord crée son aperçu après coup : on attend un peu puis on relit le message).
-async function mediaLines(env, channelId, body, { sent, attachment }) {
+async function mediaLines(env, channelId, body, { sent, attachment, video }) {
   const lines = mediaReport(sent).map(mediaLine);
+  if (video) lines.push(videoLine(video));
   if (attachment) lines.unshift(await attachmentLine(env, channelId, sent, attachment));
   const bannerUrl = bannerUrlOf(body.content);
   if (bannerUrl && sent?.id) {

@@ -119,9 +119,20 @@ async function publish(name, extra = []) {
   calls = [];
   assetCalls = [];
   await send({ type: 2, member: admin, channel_id: "1", data: { name, options: [{ name: "salon", type: 7, value: "999000000000000000" }, ...extra] } });
-  const post = calls.find((c) => c.method === "POST" && c.url.endsWith("/channels/999000000000000000/messages"));
-  return { body: post && parseBody(post.body), edit: JSON.parse(originalEdit().body).content };
+  const sentPosts = calls.filter((c) => c.method === "POST" && c.url.endsWith("/channels/999000000000000000/messages"));
+  const posts = sentPosts.map((c) => parseBody(c.body));
+  return { body: posts[0], posts, edit: JSON.parse(originalEdit().body).content };
 }
+const withVideoMode = async (mode, fn) => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  const old = config.formation.video_mode;
+  config.formation.video_mode = mode;
+  try {
+    return await fn();
+  } finally {
+    config.formation.video_mode = old;
+  }
+};
 const withQuestionsChannel = async (fn) => {
   const config = (await import("../config.json", { with: { type: "json" } })).default;
   config.tickets.questions_channel_id = "123456789012345678";
@@ -149,7 +160,7 @@ function assertLayout(body, banner, title, position = "fichier") {
     assert.deepEqual(body.attachments, [{ id: 0, filename: "banniere.gif" }]);
     assert.equal(body.__file.name, "banniere.gif");
     assert.equal(body.__file.type, "image/gif");
-    assert.equal(assetCalls.at(-1), `/${banner}-haut.gif`); // lu dans les fichiers statiques, pas par une URL externe
+    assert.equal(assetCalls[0], `/${banner}-haut.gif`); // lu dans les fichiers statiques, pas par une URL externe
     assert.ok(!JSON.stringify(body).includes("workers.dev/banniere")); // aucun lien d'image dans le message
     e = body.embeds[0];
     assert.equal(e.image, undefined);
@@ -245,9 +256,11 @@ test("/panel-tickets signale l'identifiant du salon questions à remplacer", asy
   assert.match(edit, /REMPLACE_PAR_ID_SALON_QUESTIONS/);
 });
 
-test("/panel-formation : encadré avec prix et lien, 2e encadré image, bouton lien", async () => {
-  const { body } = await publish("panel-formation");
-  assert.equal(body.embeds.length, 2); // encadré de texte + image de présentation (la bannière est une pièce jointe)
+test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e message", async () => {
+  const { body, posts } = await publish("panel-formation");
+  assert.equal(posts.length, 2);
+  assert.equal(body.embeds.length, 1); // plus d'encadré image : la vidéo la remplace
+  assert.equal(body.components, undefined); // le bouton est sous la vidéo
   const e = assertLayout(body, "banniere-formation", "🎓 Formation dropshipping eBay & Etsy");
   assert.match(e.description, /eBay\*\* et \*\*Etsy/);
   assert.match(e.description, /27 vidéos/);
@@ -258,15 +271,98 @@ test("/panel-formation : encadré avec prix et lien, 2e encadré image, bouton l
   assert.match(e.description, /ne constituent pas une garantie de gain/);
   assert.ok(!e.description.includes("[À COMPLÉTER]"));
   assert.ok(e.description.includes("https://novaclub.eu/"));
-  const second = body.embeds[1];
-  assert.equal(second.color, ORANGE);
-  assert.match(second.image.url, /decouverte-formation\.png\?v=4$/);
-  const [btn] = buttons(body);
+  // 2e message : la vidéo en pièce jointe (lecteur natif) et le bouton lien dessous
+  const v = posts[1];
+  assert.deepEqual(v.attachments, [{ id: 0, filename: "decouverte-formation.mp4" }]);
+  assert.equal(v.__file.name, "decouverte-formation.mp4");
+  assert.equal(v.__file.type, "video/mp4");
+  assert.equal(v.content, undefined);
+  assert.equal(v.embeds, undefined);
+  assert.deepEqual(v.allowed_mentions, { parse: [] });
+  const btn = v.components[0].components[0];
   assert.equal(btn.style, 5);
   assert.equal(btn.label, "Découvrir la formation");
   assert.equal(btn.emoji.name, "🚀");
   assert.equal(btn.url, "https://novaclub.eu/");
+  assert.deepEqual(assetCalls, ["/banniere-formation-haut.gif", "/decouverte-formation.mp4"]);
 });
+
+test("/panel-formation : le bouton lien n'est que dans le message de la vidéo", async () => {
+  const { posts } = await publish("panel-formation");
+  assert.equal(posts[0].components, undefined);
+  assert.equal(posts[1].components.length, 1);
+});
+
+test("/panel-formation, video_mode « image » : retour en arrière (image dans un 2e encadré, bouton sous le message)", () =>
+  withVideoMode("image", async () => {
+    const { body, posts } = await publish("panel-formation");
+    assert.equal(posts.length, 1);
+    assert.equal(body.embeds.length, 2);
+    assert.equal(body.embeds[1].color, ORANGE);
+    assert.match(body.embeds[1].image.url, /decouverte-formation\.png\?v=4$/);
+    assert.equal(buttons(body)[0].url, "https://novaclub.eu/");
+    assert.deepEqual(assetCalls, ["/banniere-formation-haut.gif"]); // pas de vidéo lue
+  }));
+
+test("/panel-formation : sans video_url → image de découverte (comme avant)", async () => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  const old = config.formation.video_url;
+  config.formation.video_url = "";
+  try {
+    const { posts } = await publish("panel-formation");
+    assert.equal(posts.length, 1);
+    assert.equal(posts[0].embeds.length, 2);
+  } finally {
+    config.formation.video_url = old;
+  }
+});
+
+// Vidéo : vérifications avant l'envoi, et retour de Discord
+test("vidéo : rien n'est publié si le fichier .mp4 est absent de public/", async () => {
+  assets.missing.add("/decouverte-formation.mp4");
+  const { posts, edit } = await publish("panel-formation");
+  assert.equal(posts.length, 0); // pas même le 1er message
+  assert.match(edit, /Vidéo introuvable dans public\/ : decouverte-formation\.mp4/);
+});
+
+test("vidéo : trop lourde pour le serveur → message clair, rien n'est publié", async () => {
+  await send({ type: 2, member: admin, channel_id: "1", attachment_size_limit: 10, app_permissions: String(BASE_PERMS), data: { name: "panel-formation" } });
+  assert.match(JSON.parse(originalEdit().body).content, /banniere-formation-haut\.gif|La vidéo|L'image/);
+  assert.ok(!calls.some((c) => c.method === "POST" && c.url.endsWith("/messages")));
+});
+
+test("vidéo : permission « Joindre des fichiers » manquante → message clair, rien n'est publié", async () => {
+  await send({ type: 2, member: admin, channel_id: "1", app_permissions: String(BASE_PERMS & ~ATTACH), data: { name: "panel-formation" } });
+  assert.match(JSON.parse(originalEdit().body).content, /« Joindre des fichiers »/);
+  assert.ok(!calls.some((c) => c.method === "POST" && c.url.endsWith("/messages")));
+});
+
+test("vidéo : Discord refuse le 2e message → le message d'erreur le dit", async () => {
+  let n = 0;
+  route("POST", /999000000000000000\/messages$/, () => (++n === 1 ? jsonRes({ id: "1" }) : jsonRes({ code: 40005, message: "Request entity too large" }, 413)));
+  const { edit } = await publish("panel-formation");
+  assert.match(edit, /Le panneau est publié, mais l'envoi de la vidéo a échoué/);
+});
+
+test("vidéo : le retour de Discord confirme video/mp4 (dimensions, durée, poids)", async () => {
+  let n = 0;
+  route("POST", /999000000000000000\/messages$/, (call) => {
+    n++;
+    if (n === 1) return jsonRes({ id: "1", attachments: [{ filename: "banniere.gif", content_type: "image/gif", flags: 1 << 5, size: 2000 }] });
+    return jsonRes({ id: "2", attachments: [{ filename: "decouverte-formation.mp4", content_type: "video/mp4", width: 1280, height: 720, duration_secs: 72.4, size: 12.5 * 1024 * 1024 }] });
+  });
+  route("GET", /999000000000000000\/messages\/1$/, () => jsonRes({ id: "1", attachments: [{ filename: "banniere.gif", content_type: "image/gif", flags: 1 << 5, size: 2000 }] }));
+  const { edit } = await publish("panel-formation");
+  assert.match(edit, /🎬 decouverte-formation\.mp4 : vidéo reconnue par Discord \(video\/mp4, 1280×720, 1 min 12 s, 12,5 Mo\)/);
+});
+
+test("vidéo : un fichier reconnu autre que video/mp4 est signalé", async () => {
+  let n = 0;
+  route("POST", /999000000000000000\/messages$/, () => (++n === 1 ? jsonRes({ id: "1" }) : jsonRes({ id: "2", attachments: [{ filename: "decouverte-formation.mp4", content_type: "video/quicktime", size: 1000 }] })));
+  const { edit } = await publish("panel-formation");
+  assert.match(edit, /« video\/quicktime » au lieu de video\/mp4/);
+});
+
 
 test("/panel-outils : liste des outils du site, avec liens", async () => {
   const { body } = await publish("panel-outils");
@@ -674,9 +770,8 @@ test("banner_position « haut_encadre » : menus et boutons restent sous le mess
     assert.equal(tickets.components[0].components[0].custom_id, "ticket:create");
     const rules = (await publish("panel-reglement")).body;
     assert.equal(rules.components[0].components[0].custom_id, "rules:accept");
-    const formation = (await publish("panel-formation")).body;
+    const formation = (await publish("panel-formation")).posts[1]; // le bouton est sous la vidéo
     assert.equal(formation.components[0].components[0].url, "https://novaclub.eu/");
-    assert.equal(formation.embeds[2].image.url, `${HOST}decouverte-formation.png?v=4`);
   })));
 
 test("banner_position « haut_encadre » : la couleur du 1er encadré est réglable (banner_embed_color)", () =>
@@ -690,14 +785,14 @@ test("banner_position « haut_encadre » : la couleur du 1er encadré est régla
     }
   }));
 
-test("banner_position « haut » : /panel-formation garde decouverte-formation.png dans l'encadré", () =>
-  withPosition("haut", async () => {
+test("banner_position « haut » + video_mode « image » : /panel-formation garde decouverte-formation.png dans l'encadré", () =>
+  withVideoMode("image", () => withPosition("haut", async () => {
     const { body } = await publish("panel-formation");
     assert.equal(body.embeds.length, 2);
     assert.equal(body.embeds[0].image, undefined);
     assert.equal(body.embeds[1].image.url, `${HOST}decouverte-formation.png?v=4`);
     assert.equal(body.content, `${HOST}banniere-formation-haut.gif?v=4`);
-  }));
+  })));
 
 test("banner_position « haut » : tous les panneaux = adresse seule dans le contenu", () =>
   withPosition("haut", () =>
@@ -763,9 +858,9 @@ test("« fichier » : tous les panneaux = pièce jointe en multipart, un seul en
       assert.equal(body.__file.name, "banniere.gif", cmd);
       assert.equal(body.__file.type, "image/gif", cmd);
       assert.deepEqual(new Uint8Array(await body.__file.arrayBuffer()), GIF_BYTES, cmd); // octets lus dans ASSETS
-      assert.deepEqual(assetCalls, [`/banniere-${n}-haut.gif`], cmd);
+      assert.deepEqual(assetCalls, cmd === "panel-formation" ? [`/banniere-${n}-haut.gif`, "/decouverte-formation.mp4"] : [`/banniere-${n}-haut.gif`], cmd);
       assert.equal(body.content, undefined, cmd); // pas de texte, donc pas de lien
-      assert.equal(body.embeds.length, cmd === "panel-formation" ? 2 : 1, cmd);
+      assert.equal(body.embeds.length, 1, cmd);
       assert.equal(body.embeds[0].color, ORANGE, cmd);
       assert.equal(body.embeds[0].image, undefined, cmd);
     }
@@ -783,9 +878,9 @@ test("« fichier » : menus et boutons restent sous le message (dans payload_jso
     assert.equal(tickets.components[0].components[0].custom_id, "ticket:create");
     const rules = (await publish("panel-reglement")).body;
     assert.equal(rules.components[0].components[0].custom_id, "rules:accept");
-    const formation = (await publish("panel-formation")).body;
+    const formation = (await publish("panel-formation")).posts[1]; // vidéo + bouton lien
     assert.equal(formation.components[0].components[0].url, "https://novaclub.eu/");
-    assert.equal(formation.embeds[1].image.url, `${HOST}decouverte-formation.png?v=4`); // image de la formation dans l'encadré
+    assert.equal(formation.__file.type, "video/mp4");
   }));
 
 test("« fichier » : /annonce garde le ping dans le contenu, la bannière est jointe", async () => {
@@ -971,8 +1066,10 @@ test("l'option reste disponible : largeur_invisible = N ajoute une dernière lig
     assert.equal(l.at(-1), PAD(38));
     assert.notEqual(l.at(-2).trim(), "");
     // pas sur le 2e encadré de /panel-formation
-    const { body: f } = await publish("panel-formation");
-    assert.equal(f.embeds[1].description, undefined);
+    await withVideoMode("image", async () => {
+      const { body: f } = await publish("panel-formation");
+      assert.equal(f.embeds[1].description, undefined);
+    });
   }));
 
 test("largeur_invisible : valeur invalide ou 0 → rien n'est ajouté ; plafond à 200", async () => {
