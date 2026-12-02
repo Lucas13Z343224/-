@@ -83,7 +83,23 @@ const route = (method, re, reply) => routes.push([method, re, reply]);
 const ATTACH = 1n << 15n;
 const BASE_PERMS = (1n << 10n) | (1n << 11n) | (1n << 14n) | (1n << 15n) | (1n << 16n);
 let botSetup = { everyone: BASE_PERMS, botRole: 0n, overwrites: [] };
+// Salons du serveur : noms avec emoji et séparateur devant, comme sur un vrai serveur Nova Club.
+const SALON = (n) => `11100000000000000${n}`;
+const CHANNELS = [
+  { id: "900000000000000001", type: 4, name: "TICKETS" }, // catégorie : ignorée
+  { id: "900000000000000002", type: 2, name: "discussion" }, // vocal : ignoré
+  { id: SALON(1), type: 0, name: "💬｜discussion" },
+  { id: SALON(2), type: 0, name: "❓｜questions-aide" },
+  { id: SALON(3), type: 0, name: "💰｜résultats-élèves" },
+  { id: SALON(4), type: 0, name: "🎥｜témoignages" },
+  { id: SALON(5), type: 0, name: "🔥｜ventes-auto" },
+  { id: SALON(6), type: 0, name: "✉️｜ouvrir-un-ticket" },
+  { id: SALON(7), type: 0, name: "❔｜faq" },
+  { id: SALON(8), type: 0, name: "🛠️｜outils" },
+  { id: SALON(9), type: 5, name: "📣｜annonces" },
+];
 const defaultRoutes = () => [
+  ["GET", /\/guilds\/\d+\/channels$/, () => jsonRes(CHANNELS)],
   ["GET", /\/users\/@me$/, () => jsonRes({ id: "400000000000000004", avatar: "abc123" })],
   ["GET", /\/channels\/\d+$/, () => jsonRes({ id: "999000000000000000", permission_overwrites: botSetup.overwrites })],
   ["GET", /\/guilds\/\d+\/members\/\d+$/, () => jsonRes({ roles: ["777000000000000007"] })],
@@ -188,7 +204,7 @@ function assertLayout(body, banner, title, position = "fichier") {
   }
   assert.equal(e.title, title);
   assert.equal(e.color, ORANGE);
-  if (title !== "🔥 Formation dropshipping eBay & Etsy") assert.equal(e.footer, undefined); // seul le panneau formation a un pied de page
+  if (title === "🤖 Nova Autopilot") assert.equal(e.footer, undefined); // pas de pied de page sur Nova Autopilot (ni /annonce)
   return e;
 }
 const withPosition = async (position, fn) => {
@@ -218,48 +234,121 @@ test("/panel-tickets refusé pour un non-administrateur", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("/panel-reglement : titre, règles numérotées, bannière en bas, bouton sous le message", async () => {
+test("/panel-reglement : texte du serveur, puces, salon du ticket cliquable, bouton sous le message", async () => {
   const { body, edit } = await publish("panel-reglement");
-  const e = assertLayout(body, "banniere-reglement", "📜 Règlement du serveur");
-  assert.match(e.description, /\*\*1\.\*\*/);
-  assert.match(e.description, /\*\*6\.\*\*/);
+  const e = assertLayout(body, "banniere-reglement", "Règlement du serveur Discord Nova Club");
+  assert.equal(e.description.match(/^• Il est interdit/gm).length, 5); // 5 règles à puces, pas numérotées
+  assert.ok(!/\*\*1\.\*\*/.test(e.description));
+  assert.match(e.description, /• Il est interdit de contacter les membres en message privé pour vendre des services, formations, bots, produits ou autres ;/);
+  assert.match(e.description, /Tout partage entraîne un bannissement immédiat et définitif\./);
+  assert.ok(e.description.includes(`⚠️ Si quelqu'un te contacte en MP pour l'une de ces raisons → signale-le dans <#${SALON(6)}>, rubrique 🚨 Signaler un problème.`));
+  assert.equal(e.footer.text, "NOVA CLUB | E-commerce");
+  assert.ok(!e.description.includes("{salon:"), "tous les salons sont remplacés");
   assert.equal(buttons(body)[0].custom_id, "rules:accept");
   assert.equal(buttons(body)[0].label, "J'ai lu et j'accepte");
   assert.match(edit, /publié/);
+  assert.doesNotMatch(edit, /introuvable/);
 });
 
-test("/panel-infos : titre et salons cliquables (réglages conservés)", async () => {
+test("/panel-infos : « Commence ici » avec salons cliquables et réseaux officiels", async () => {
   const { body } = await publish("panel-infos");
-  const e = assertLayout(body, "banniere-informations", "📌 Informations");
-  assert.ok(e.description.includes("📜 <#1556574078197047296> — Le règlement à lire et accepter pour accéder au serveur."));
-  assert.match(e.description, /Bienvenue sur \*\*Nova Club \| E-commerce\*\* ! Ici, on apprend, on partage/);
-  assert.match(e.description, /\*\*🧭 Les salons utiles\*\*/);
-  assert.match(e.description, /\*\*🚀 Rejoins-nous\*\*/);
-  assert.ok(e.description.includes("https://novaclub.eu/connexion.html"));
+  const e = assertLayout(body, "banniere-informations", "Bienvenue sur le Discord Nova Club");
+  assert.match(e.description, /^La communauté privée des élèves de la formation dropshipping eBay & Etsy 🚀/);
+  assert.ok(e.description.includes("📌 **Commence ici**"));
+  assert.ok(e.description.includes("📖 Merci de lire le règlement → <#1556574078197047296>")); // identifiant du règlement conservé
+  assert.ok(e.description.includes(`💬 Pour discuter avec la communauté → <#${SALON(1)}>`));
+  assert.ok(e.description.includes(`❓ Pour poser tes questions sur la formation ou ta boutique → <#${SALON(2)}>`));
+  assert.ok(e.description.includes(`💰 Pour partager tes résultats et ventes → <#${SALON(3)}>`));
+  assert.ok(e.description.includes(`🎥 Pour voir les témoignages des élèves → <#${SALON(4)}>`));
+  assert.ok(e.description.includes(`🔥 Pour voir les nouvelles ventes auto en direct → <#${SALON(5)}>`));
+  assert.ok(e.description.includes(`✉️ Pour contacter notre équipe → <#${SALON(6)}>`));
+  assert.ok(e.description.includes(`❔ Pour les questions fréquentes → <#${SALON(7)}>`));
+  assert.ok(e.description.includes(`🛠️ La liste des outils qu'on utilise → <#${SALON(8)}>`));
+  assert.ok(e.description.includes("🌐 Nos réseaux officiels"));
+  assert.ok(e.description.includes("Site web : https://novaclub.eu"));
+  assert.ok(!e.description.includes("à compléter")); // les réseaux sans adresse sont masqués
+  assert.ok(!/YouTube|TikTok|Instagram/.test(e.description));
+  assert.equal(e.footer.text, "NOVA CLUB | E-commerce");
+  assert.ok(!e.description.includes("{salon:"), "tous les salons sont remplacés");
   assert.equal(body.components, undefined);
 });
 
-test("/panel-tickets : liste des catégories, consigne, menu sans bouton", async () => {
-  await withQuestionsChannel(async () => {
-    const { body } = await publish("panel-tickets");
-    const e = assertLayout(body, "banniere-tickets", "🎫 Support — Nova Club");
-    for (const label of ["Support", "Problème d'accès", "Question sur la formation", "Autre"]) assert.ok(e.description.includes(`**${label}**`), label);
-    assert.ok(e.description.includes("⚠️"));
-    assert.ok(e.description.includes("<#123456789012345678>"));
-    assert.equal(body.components.length, 1);
-    const menu = body.components[0].components[0];
-    assert.equal(menu.type, 3);
-    assert.equal(menu.custom_id, "ticket:create");
-    assert.equal(menu.placeholder, "Sélectionne la raison de ton ticket");
-    assert.equal(menu.options.length, 4);
-    assert.ok(!buttons(body).some((b) => b.type === 2)); // plus de bouton « Ouvrir un ticket »
-  });
+test("/panel-tickets : texte « Ouvrir un ticket », consigne vers le salon des questions, menu sans bouton", async () => {
+  const { body } = await publish("panel-tickets");
+  const e = assertLayout(body, "banniere-tickets", "Ouvrir un ticket");
+  assert.match(e.description, /^Vous souhaitez contacter notre équipe \?/);
+  assert.match(e.description, /Sélectionnez la raison de votre demande dans le menu ci-dessous et un ticket sera créé automatiquement\./);
+  assert.ok(e.description.endsWith(`⚠️ Merci de ne pas utiliser les tickets pour des demandes d'aide liées à vos boutiques ou à la formation, utilisez plutôt le salon <#${SALON(2)}>.`));
+  assert.equal(e.footer.text, "NOVA CLUB | E-commerce");
+  assert.ok(!e.description.includes("{salon:"), "tous les salons sont remplacés");
+  assert.equal(body.components.length, 1);
+  const menu = body.components[0].components[0];
+  assert.equal(menu.type, 3);
+  assert.equal(menu.custom_id, "ticket:create");
+  assert.equal(menu.placeholder, "Sélectionne la raison de ton ticket");
+  assert.deepEqual(menu.options.map((o) => o.label), ["Support", "Problème d'accès", "Question sur la formation", "Autre", "Signaler un problème"]);
+  assert.equal(menu.options.at(-1).emoji.name, "🚨"); // rubrique citée dans le règlement
+  assert.ok(!buttons(body).some((b) => b.type === 2)); // plus de bouton « Ouvrir un ticket »
 });
 
-test("/panel-tickets signale l'identifiant du salon questions à remplacer", async () => {
-  const { body, edit } = await publish("panel-tickets");
-  assert.equal(body, undefined);
-  assert.match(edit, /REMPLACE_PAR_ID_SALON_QUESTIONS/);
+test("salons : résolus par leur nom (emoji et séparateur ignorés, accents compris), types texte/annonces seulement", async () => {
+  const { body } = await publish("panel-faq");
+  const d = body.embeds[0].description;
+  assert.ok(d.includes(`<#${SALON(6)}>`)); // ouvrir-un-ticket ← « ✉️｜ouvrir-un-ticket »
+  assert.ok(d.includes(`<#${SALON(3)}>`)); // résultats-élèves ← « 💰｜résultats-élèves »
+  assert.ok(d.includes(`<#${SALON(4)}>`)); // témoignages
+  assert.ok(!d.includes("900000000000000002")); // le salon vocal « discussion » est ignoré
+  assert.equal(calls.filter((c) => c.method === "GET" && /\/guilds\/\d+\/channels$/.test(c.url)).length, 1); // une seule requête
+});
+
+test("salons : un identifiant dans config.json (salons) prime sur la recherche par nom", async () => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  config.salons["ouvrir-un-ticket"] = "222222222222222222";
+  try {
+    const { body } = await publish("panel-reglement");
+    assert.ok(body.embeds[0].description.includes("<#222222222222222222>"));
+  } finally {
+    config.salons["ouvrir-un-ticket"] = "";
+  }
+});
+
+test("salons : l'ancien réglage tickets.questions_channel_id reste utilisé pour le salon des questions", () =>
+  withQuestionsChannel(async () => {
+    const { body } = await publish("panel-tickets");
+    assert.ok(body.embeds[0].description.includes("<#123456789012345678>"));
+  }));
+
+test("salons : tous les identifiants renseignés → aucune requête vers la liste des salons", async () => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  const old = { ...config.salons };
+  for (const n of ["règlement", "ouvrir-un-ticket"]) config.salons[n] = "333333333333333333";
+  try {
+    await publish("panel-reglement");
+    assert.ok(!calls.some((c) => /\/guilds\/\d+\/channels$/.test(c.url)));
+  } finally {
+    Object.assign(config.salons, old);
+  }
+});
+
+test("salons : salon introuvable → texte simple et avertissement clair, le panneau est quand même publié", async () => {
+  route("GET", /\/guilds\/\d+\/channels$/, () => jsonRes(CHANNELS.filter((c) => !/ouvrir-un-ticket/.test(c.name))));
+  const { body, edit } = await publish("panel-reglement");
+  assert.ok(body.embeds[0].description.includes("**#ouvrir-un-ticket**"));
+  assert.match(edit, /Salon\(s\) introuvable\(s\) : #ouvrir-un-ticket/);
+});
+
+test("salons : la liste des salons est illisible → panneau publié en texte simple, avertissement", async () => {
+  route("GET", /\/guilds\/\d+\/channels$/, () => jsonRes({ code: 50001, message: "Missing Access" }, 403));
+  const { body, edit } = await publish("panel-reglement");
+  assert.ok(body.embeds[0].description.includes("**#ouvrir-un-ticket**"));
+  assert.match(edit, /introuvable/);
+});
+
+test("salons : /panel-formation, /panel-outils et /panel-autopilot n'ont pas de salon cité, donc aucune requête de plus", async () => {
+  for (const cmd of ["panel-formation", "panel-outils", "panel-autopilot"]) {
+    await publish(cmd);
+    assert.ok(!calls.some((c) => /\/guilds\/\d+\/channels$/.test(c.url)), cmd);
+  }
 });
 
 test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e message", async () => {
@@ -376,35 +465,47 @@ test("vidéo : un fichier reconnu autre que video/mp4 est signalé", async () =>
 });
 
 
-test("/panel-outils : liste des outils du site, avec liens", async () => {
+test("/panel-outils : les 7 outils du serveur, avec leurs liens", async () => {
   const { body } = await publish("panel-outils");
-  const e = assertLayout(body, "banniere-outils", "🛠️ Outils pour ton business");
-  assert.ok(!e.description.includes("À REMPLACER"));
-  assert.ok(e.description.includes("](https://novaclub.eu/#autopilot)"));
-  assert.ok(e.description.includes("](https://novaclub.eu/connexion.html)"));
-  assert.ok(e.description.includes("](https://novaclub.eu/)"));
-  assert.match(e.description, /🔹 \*\*Nova Autopilot\*\*/);
+  const e = assertLayout(body, "banniere-outils", "Outils indispensables pour votre business");
+  const d = e.description;
+  assert.equal(d.match(/^[^\n]+ \*\*[^*]+\*\* : /gm).length, 7);
+  assert.ok(d.includes("💼 **LegalPlace** : pour lancer ton statut auto-entrepreneur et obtenir ton KBIS facilement et rapidement, sans paperasse.\n→ [Créer sa micro-entreprise](https://www.legalplace.fr/)"));
+  assert.ok(d.includes("→ [20 $ de crédit offerts en cliquant ici](https://app.alura.io/sign-up?id=1109527)"));
+  assert.ok(d.includes("→ [Télécharger dès maintenant](https://www.adspower.com/share/OoNKeb)"));
+  assert.ok(d.includes("→ [Créer un compte dès maintenant](https://decodo.com/deals/residential-offer?utm_medium=affiliate&utm_source=NovaClub&fpr=novaclub)"));
+  assert.ok(d.includes("💬 **ChatGPT** : le top pour rédiger tes fiches produits"));
+  assert.ok(d.includes("→ [Essayer maintenant](https://ltx.studio/)"));
+  assert.ok(d.includes("📦 **Parcels** : pour suivre tous tes colis en un seul endroit"));
+  assert.ok(d.includes("→ [Suivre mes colis](https://parcelsapp.com/fr)"));
+  assert.equal(e.footer.text, "NOVA CLUB | E-commerce");
+  assert.ok(!e.description.includes("{salon:"), "tous les salons sont remplacés");
 });
 
-test("/panel-faq : une section par question", async () => {
+test("/panel-faq : 10 questions du serveur, salons cliquables", async () => {
   const { body } = await publish("panel-faq");
-  const e = assertLayout(body, "banniere-faq", "❓ FAQ");
+  const e = assertLayout(body, "banniere-faq", "Foire aux questions — Nova Club");
+  assert.equal(e.description.match(/^\*\*▸ /gm).length, 10);
   for (const q of [
-    "Faut-il du stock ou un capital de départ ?",
-    "Combien de temps avant une première vente ?",
-    "Comment fonctionne Nova Autopilot, et combien coûte-t-il ?",
-    "Comment accéder à Nova Autopilot ?",
-    "L'accès est-il vraiment à vie ?",
-    "Est-ce adapté à un débutant complet ?",
-    "Sur quelles plateformes puis-je vendre ?",
-    "Est-ce autorisé par les plateformes ?",
-    "Comment ouvrir un ticket ?",
+    "J'ai une application / un SaaS et j'aimerais faire une collaboration avec Nova Club, comment faire ?",
+    "Qu'est-ce que le dropshipping ?",
+    "C'est mieux de commencer par eBay ou Etsy ?",
+    "Est-ce vraiment autorisé de faire du dropshipping sur Etsy ?",
+    "Comment se lancer ?",
+    "Est-ce que les membres de la formation ont de bons résultats ?",
+    "Puis-je supprimer mes produits pour changer de niche ?",
+    "Combien de temps par jour faut-il consacrer à Nova Club ?",
+    "L'accès à la formation et au bot est-il immédiat après l'achat ?",
+    "Le support est-il vraiment réactif ?",
   ]) {
-    assert.ok(e.description.includes(`**💬 ${q}**`), q);
+    assert.ok(e.description.includes(`**▸ ${q}**`), q);
   }
-  assert.match(e.description, /Rien n'est garanti\./);
-  assert.match(e.description, /97 €\/mois ou 247 €\/trimestre, sans engagement/);
-  assert.ok(e.description.includes("Chaque plateforme a ses propres règles. Lis-les avant de vendre et ne vends que des produits que tu as le droit de vendre. L'équipe ne peut pas garantir les décisions des plateformes."));
+  assert.ok(e.description.includes(`le bon canal est d'ouvrir un ticket dans <#${SALON(6)}>`));
+  assert.ok(e.description.includes(`partagés publiquement dans le salon <#${SALON(3)}>`));
+  assert.ok(e.description.includes(`les vidéos témoignages dans <#${SALON(4)}>`));
+  assert.ok(e.description.includes("• l'intégralité des vidéos (eBay + Etsy + bonus)\n• le bot Nova Autopilot"));
+  assert.equal(e.footer.text, "NOVA CLUB | E-commerce");
+  assert.ok(!e.description.includes("{salon:"), "tous les salons sont remplacés");
 });
 
 test("/panel-autopilot : présentation, bouton lien, aucune promesse de gains", async () => {
@@ -492,7 +593,7 @@ test("position « haut_encadre » : la bannière du premier encadré est reconnu
   });
   const { edit } = await publish("panel-faq");
   assert.match(edit, /banniere-faq-haut\.gif : GIF animé reconnu/);
-  assert.ok(!calls.some((c) => c.method === "GET"));
+  assert.ok(!calls.some((c) => c.method === "GET" && /\/messages\//.test(c.url))); // pas de relecture du message
 }));
 
 test("tous les panneaux respectent les limites de Discord", async () => {
@@ -1068,7 +1169,7 @@ test("par défaut, aucun caractère invisible U+2800 dans aucun panneau ni dans 
 test("la description se termine par le dernier texte (pas de ligne vide ajoutée)", async () => {
   const { body } = await publish("panel-faq");
   const d = body.embeds[0].description;
-  assert.ok(d.endsWith("un salon privé est créé automatiquement entre toi et l'équipe."));
+  assert.ok(d.endsWith("pour qu'ils regardent ta boutique directement."));
 });
 
 test("l'option reste disponible : largeur_invisible = N ajoute une dernière ligne de N caractères U+2800", () =>
@@ -1091,11 +1192,12 @@ test("largeur_invisible : valeur invalide ou 0 → rien n'est ajouté ; plafond 
 });
 
 // ── Pied de page de /panel-formation ─────────────────────────────────────────
-test("seul /panel-formation a un pied de page ; les autres panneaux n'en ont pas", () =>
+test("pied de page « NOVA CLUB | E-commerce » sur tous les panneaux de texte, sauf Nova Autopilot", () =>
   withQuestionsChannel(async () => {
     for (const cmd of Object.keys(PANEL_NAMES)) {
       const { body } = await publish(cmd);
-      assert.equal(body.embeds[0].footer?.text, cmd === "panel-formation" ? "NOVA CLUB | E-commerce" : undefined, cmd);
+      const e = body.embeds.find((x) => x.footer || x.title);
+      assert.equal(e.footer?.text, cmd === "panel-autopilot" ? undefined : "NOVA CLUB | E-commerce", cmd);
     }
   }));
 

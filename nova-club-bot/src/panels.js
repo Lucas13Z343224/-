@@ -128,47 +128,55 @@ function message(embeds, components, content, bannerEmbed, bannerFile, video) {
   return msg;
 }
 
+// Pied de page commun (texte du serveur + logo = photo de profil du bot, résolue à la publication).
+const standardFooter = () => (config.footer ? { text: config.footer } : null);
+function withFooterIcon(msg, footer) {
+  if (footer && !footer.icon_url) msg._footerIcon = true;
+  return msg;
+}
+
 // ── Panneaux ────────────────────────────────────────────────────────────────
 export function infosPanel() {
   const c = config.infos;
-  checkChannelIds(c.channels.map((ch) => ch.id));
-  const list = c.channels.map((ch) => `${ch.emoji ?? "•"} <#${ch.id}> — ${ch.description}`).join("\n");
+  const reseaux = (c.reseaux ?? [])
+    .filter((r) => r.url)
+    .map((r) => `${r.label} : ${checkUrl(r.url, `infos.reseaux (${r.label})`)}`)
+    .join("\n");
   const b = banner(c, "infos.banner");
-  return message(
-    [
-      embed({
-        title: c.title,
-        description: join(
-          c.welcome,
-          section(c.channels_title, list),
-          c.join_title && section(c.join_title, fill(c.join_text, { site: checkUrl(c.site, "infos.site"), connexion: checkUrl(c.connexion, "infos.connexion") })),
-        ),
-        image: b.image,
-      }),
-    ],
-    undefined,
-    b.content,
-    b.bannerEmbed,
-    b.file,
+  const footer = standardFooter();
+  return withFooterIcon(
+    message(
+      [embed({ title: c.title, description: join(c.description, reseaux && section(c.reseaux_title, reseaux)), image: b.image, footer })],
+      undefined,
+      b.content,
+      b.bannerEmbed,
+      b.file,
+    ),
+    footer,
   );
 }
 
 export function reglementPanel() {
   const r = config.reglement;
-  const rules = r.rules.map((rule, i) => `**${i + 1}.** ${rule}`).join("\n");
+  const rules = r.rules.map((rule, i) => (r.numbered === false ? `• ${rule}` : `**${i + 1}.** ${rule}`)).join(r.numbered === false ? "\n\n" : "\n");
   const b = banner(r, "reglement.banner");
-  return message(
-    [
-      embed({
-        title: r.title,
-        description: join(r.intro, section(r.rules_title, rules), section(r.outro_title, r.outro)),
-        image: b.image,
-      }),
-    ],
-    [row({ type: 2, style: 3, custom_id: "rules:accept", label: r.button_label, emoji: emoji(r.button_emoji) })],
-    b.content,
-    b.bannerEmbed,
-    b.file,
+  const footer = standardFooter();
+  return withFooterIcon(
+    message(
+      [
+        embed({
+          title: r.title,
+          description: join(r.intro, section(r.rules_title, rules), section(r.outro_title, r.outro)),
+          image: b.image,
+          footer,
+        }),
+      ],
+      [row({ type: 2, style: 3, custom_id: "rules:accept", label: r.button_label, emoji: emoji(r.button_emoji) })],
+      b.content,
+      b.bannerEmbed,
+      b.file,
+    ),
+    footer,
   );
 }
 
@@ -192,23 +200,20 @@ export function ticketSelectRow() {
 
 export function ticketsPanel() {
   const t = config.tickets;
-  checkChannelIds([t.questions_channel_id]);
   const categories = t.categories
     .map((cat) => `${cat.emoji ?? "•"} **${cat.label}**${cat.description ? ` — ${cat.description}` : ""}`)
     .join("\n");
   const b = banner(t, "tickets.banner");
-  return message(
-    [
-      embed({
-        title: t.panel_title,
-        description: fill(t.panel_description, { categories, salon_questions: `<#${t.questions_channel_id}>` }),
-        image: b.image,
-      }),
-    ],
-    [ticketSelectRow()],
-    b.content,
-    b.bannerEmbed,
-    b.file,
+  const footer = standardFooter();
+  return withFooterIcon(
+    message(
+      [embed({ title: t.panel_title, description: fill(t.panel_description, { categories }), image: b.image, footer })],
+      [ticketSelectRow()],
+      b.content,
+      b.bannerEmbed,
+      b.file,
+    ),
+    footer,
   );
 }
 
@@ -231,20 +236,18 @@ export function formationPanel() {
   return withFooterIcon(message(embeds, [button], b.content, b.bannerEmbed, b.file), footer);
 }
 
-// Sans adresse de logo, publish.js met la photo de profil du bot en icône du pied de page.
-function withFooterIcon(msg, footer) {
-  if (footer && !footer.icon_url) msg._footerIcon = true;
-  return msg;
-}
-
 export function outilsPanel() {
   const o = config.outils;
   checkMax(o.tools, "outils.tools", 15);
   const tools = o.tools
-    .map((tool, i) => `🔹 **${tool.name}**\n${tool.description}\n[${o.link_label} →](${checkUrl(tool.url, `outils.tools[${i}].url`)})`)
+    .map((tool, i) => `${tool.emoji ?? "🔹"} **${tool.name}** : ${tool.description}\n→ [${tool.link_label ?? o.link_label}](${checkUrl(tool.url, `outils.tools[${i}].url`)})`)
     .join("\n\n");
   const b = banner(o, "outils.banner");
-  return message([embed({ title: o.title, description: join(o.intro, tools), image: b.image })], undefined, b.content, b.bannerEmbed, b.file);
+  const footer = standardFooter();
+  return withFooterIcon(
+    message([embed({ title: o.title, description: join(o.intro, tools), image: b.image, footer })], undefined, b.content, b.bannerEmbed, b.file),
+    footer,
+  );
 }
 
 export function faqPanel() {
@@ -252,7 +255,8 @@ export function faqPanel() {
   checkMax(q.questions, "faq.questions", 15);
   const body = q.questions.map((item) => section(`${q.question_emoji} ${item.question}`, item.answer)).join("\n\n");
   const b = banner(q, "faq.banner");
-  return message([embed({ title: q.title, description: body, image: b.image })], undefined, b.content, b.bannerEmbed, b.file);
+  const footer = standardFooter();
+  return withFooterIcon(message([embed({ title: q.title, description: body, image: b.image, footer })], undefined, b.content, b.bannerEmbed, b.file), footer);
 }
 
 export function autopilotPanel() {

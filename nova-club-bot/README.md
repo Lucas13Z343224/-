@@ -37,12 +37,12 @@ Pour `/annonce`, le ping (`@everyone` ou rôle) reste dans le **texte du message
 
 | Commande / bouton | Effet |
 |---|---|
-| `/panel-infos [salon]` | « 📌 Informations » : texte de bienvenue, salons utiles en liste cliquable, bannière `banniere-informations-haut.gif`. |
-| `/panel-reglement [salon]` | « 📜 Règlement du serveur » : règles numérotées, bannière `banniere-reglement-haut.gif`, bouton **J'ai lu et j'accepte** sous le message (donne le rôle Membre). |
-| `/panel-tickets [salon]` | « 🎫 Support — Nova Club » : liste des catégories (Support, Problème d'accès, Question sur la formation, Autre), consigne vers le salon questions, bannière `banniere-tickets-haut.gif`, et menu **Sélectionne la raison de ton ticket** (pas de bouton). |
+| `/panel-infos [salon]` | « Bienvenue sur le Discord Nova Club » (message « Commence ici ») : présentation, salons cliquables, réseaux officiels (seuls ceux avec une adresse sont affichés), pied de page, bannière `banniere-informations-haut.gif`. |
+| `/panel-reglement [salon]` | « Règlement du serveur Discord Nova Club » : 5 règles à puces, renvoi vers le salon des tickets (rubrique 🚨 Signaler un problème), pied de page, bannière `banniere-reglement-haut.gif` et bouton **J'ai lu et j'accepte** (donne le rôle Membre). |
+| `/panel-tickets [salon]` | « Ouvrir un ticket » : texte du serveur avec renvoi vers le salon des questions, pied de page, bannière `banniere-tickets-haut.gif` et menu **Sélectionne la raison de ton ticket** (Support, Problème d'accès, Question sur la formation, Autre, **🚨 Signaler un problème**). |
 | `/panel-formation [salon]` | « 🔥 Formation dropshipping eBay & Etsy » : texte court (2 formations complémentaires ; eBay 5 modules / 27 vidéos / ~4h15 ; Etsy 4 modules / 10 vidéos / ~2h00 ; prix, lien, groupe privé, mises à jour à vie, bonus Nova Autopilot) et **pied de page avec le logo « NOVA CLUB \| E-commerce »**, bannière `banniere-formation-haut.gif`, puis un **second message avec la vidéo de découverte** (`decouverte-formation.mp4`, lecteur Discord) et le bouton **🚀 Découvrir la formation** dessous. |
-| `/panel-outils [salon]` | « 🛠️ Outils pour ton business » : liste modifiable (nom, description, lien), `banniere-outils-haut.gif`. |
-| `/panel-faq [salon]` | « ❓ FAQ » : une section par question, `banniere-faq-haut.gif`. |
+| `/panel-outils [salon]` | « Outils indispensables pour votre business » : LegalPlace, Alura, AdsPower, Decodo, ChatGPT, LTX Studio, Parcels (nom, description, lien), pied de page, bannière `banniere-outils-haut.gif`. |
+| `/panel-faq [salon]` | « Foire aux questions — Nova Club » : 10 questions du serveur, salons cités cliquables, pied de page, bannière `banniere-faq-haut.gif`. |
 | `/panel-autopilot [salon]` | « 🤖 Nova Autopilot » : présentation de l'outil, `banniere-autopilot-haut.gif`, bouton lien. Aucune promesse de gains. |
 | `/annonce [salon] [ping] [role] [image]` | Ouvre un **formulaire** (Titre + Texte) puis publie un encadré (titre, texte, barre orange) avec la bannière choisie (`banniere-annonce-haut.gif` par défaut) au-dessus. Si tu mentionnes quelqu'un, le **ping est dans le texte du message, avant les encadrés**. |
 | Choix dans le menu des tickets | Crée **directement** un salon privé `ticket-pseudo` (visible par la personne et le rôle Staff) dans la catégorie dédiée. Une seule demande ouverte par personne. |
@@ -561,6 +561,21 @@ npx wrangler deploy
 npm run check-images
 ```
 Pas besoin de `npm run register`. Puis republie `/panel-formation` et supprime l'ancien message.
+
+## Messages du serveur et salons cités
+
+Les textes des panneaux **infos, règlement, tickets, outils et FAQ** reprennent le fichier de messages du serveur (« Commence ici », règlement, ouvrir un ticket, outils, FAQ), avec le pied de page « NOVA CLUB | E-commerce ». Tout est modifiable dans `config.json`.
+
+**Salons cités.** Dans les textes, `{salon:nom}` devient une mention cliquable. Exemple : `{salon:questions-aide}` donne le salon des questions.
+- Le bot cherche le salon **par son nom** sur ton serveur : les emojis et séparateurs devant le nom (`💬｜discussion`), les majuscules et les accents sont ignorés. Seuls les salons textes, annonces et forums sont retenus (pas les salons vocaux ni les catégories). Cela coûte une requête de plus à chaque publication.
+- Si un salon a un autre nom, ou n'est pas trouvé, renseigne son identifiant dans la section **`salons`** de `config.json` (clic droit sur le salon, « Copier l'identifiant »). Un identifiant renseigné est utilisé en priorité, sans recherche.
+- Le salon des questions peut aussi se donner avec l'ancien réglage `tickets.questions_channel_id`.
+- Un salon introuvable est écrit en texte simple (**#nom**) et le bot te le signale après la publication : le panneau est quand même publié.
+- Noms attendus : règlement, commence-ici, discussion, questions-aide, résultats-élèves, témoignages, ventes-auto, ouvrir-un-ticket, faq, outils, annonces, rejoins-nous (le règlement a déjà son identifiant).
+
+**Réseaux officiels** (`infos.reseaux`) : seul le site web est renseigné. Ajoute l'adresse (`https://…`) de Discord, YouTube, TikTok ou Instagram pour les afficher ; les lignes sans adresse sont masquées.
+
+**Liens d'outils** : les liens Alura, AdsPower et Decodo sont des liens de parrainage. Vérifie que tu l'indiques clairement à tes membres si c'est une obligation pour toi (information sur les liens affiliés).
 
 ## Textes issus du site
 

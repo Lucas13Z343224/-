@@ -19,6 +19,7 @@ import {
 } from "./discord.js";
 import { annonceFromSubmit, annonceModal, annonceSummary, isAnnonceModal } from "./annonce.js";
 import { PANELS, bannerUrlOf, mediaReport, ticketSelectRow, unfurlReport } from "./panels.js";
+import { resolveSalons } from "./salons.js";
 import { attachmentLine, publishMessage, videoLine } from "./publish.js";
 import { askCloseConfirmation, cancelClose, claimTicket, closeTicket, openTicket } from "./tickets.js";
 import { verifyDiscordRequest } from "./verify.js";
@@ -126,8 +127,10 @@ async function handleCommand(interaction, env, ctx) {
   const channelId = interaction.data.options?.find((o) => o.name === "salon")?.value ?? interaction.channel_id;
   runDeferred(ctx, interaction, async (ready) => {
     const body = panel.build();
+    const missingSalons = await resolveSalons(env, interaction, body);
     const published = await publishMessage(env, interaction, channelId, body);
     const lines = [fill(panel.published(), { channel: `<#${channelId}>` }), ...(await mediaLines(env, channelId, body, published))];
+    if (missingSalons.length) lines.push(fill(config.errors.salons_missing, { salons: missingSalons.map((n) => `#${n}`).join(", ") }));
     await ready;
     await editOriginal(interaction, { content: lines.join("\n") });
   });

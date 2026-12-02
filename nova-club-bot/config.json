@@ -24,53 +24,64 @@
     "option_salon_annonce": "Salon où publier l'annonce (par défaut : le salon actuel)"
   },
   "infos": {
-    "title": "📌 Informations",
+    "title": "Bienvenue sur le Discord Nova Club",
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-informations.gif",
     "banner_haut_url": "https://nova-club-bot.novaclub.workers.dev/banniere-informations-haut.gif",
-    "welcome": "Bienvenue sur **Nova Club | E-commerce** ! Ici, on apprend, on partage et on avance ensemble pour ouvrir sa boutique en dropshipping sur **eBay** et **Etsy**.",
-    "channels_title": "🧭 Les salons utiles",
-    "channels": [
+    "published": "✅ Le panneau d'informations a été publié dans {channel}.",
+    "description": "La communauté privée des élèves de la formation dropshipping eBay & Etsy 🚀\nIci, on parle e-commerce, dropshipping, automatisation, bot, SAV, scaling, et tout ce qui touche à ta boutique.\n\n📌 **Commence ici**\n\n📖 Merci de lire le règlement → {salon:règlement}\n\n💬 Pour discuter avec la communauté → {salon:discussion}\n❓ Pour poser tes questions sur la formation ou ta boutique → {salon:questions-aide}\n💰 Pour partager tes résultats et ventes → {salon:résultats-élèves}\n🎥 Pour voir les témoignages des élèves → {salon:témoignages}\n🔥 Pour voir les nouvelles ventes auto en direct → {salon:ventes-auto}\n\n✉️ Pour contacter notre équipe → {salon:ouvrir-un-ticket}\n❔ Pour les questions fréquentes → {salon:faq}\n🛠️ La liste des outils qu'on utilise → {salon:outils}",
+    "reseaux_title": "🌐 Nos réseaux officiels",
+    "reseaux": [
       {
-        "id": "1556574078197047296",
-        "emoji": "📜",
-        "description": "Le règlement à lire et accepter pour accéder au serveur."
+        "label": "Site web",
+        "url": "https://novaclub.eu"
+      },
+      {
+        "label": "Discord",
+        "url": ""
+      },
+      {
+        "label": "YouTube",
+        "url": ""
+      },
+      {
+        "label": "TikTok",
+        "url": ""
+      },
+      {
+        "label": "Instagram",
+        "url": ""
       }
     ],
-    "published": "✅ Le panneau d'informations a été publié dans {channel}.",
-    "join_title": "🚀 Rejoins-nous",
-    "join_text": "La formation, le programme et l'outil **Nova Autopilot** sont sur le site : {site}\nTu es déjà élève ? Connecte-toi avec ton compte Discord : {connexion}",
-    "site": "https://novaclub.eu/",
-    "connexion": "https://novaclub.eu/connexion.html"
+    "_reseaux_aide": "Une ligne par réseau. Les réseaux sans url sont masqués : renseigne l'adresse (https://…) pour les afficher."
   },
   "reglement": {
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-reglement.gif",
     "banner_haut_url": "https://nova-club-bot.novaclub.workers.dev/banniere-reglement-haut.gif",
-    "title": "📜 Règlement du serveur",
-    "intro": "Pour que Nova Club reste un espace utile et agréable pour tous les élèves, merci de respecter ces règles.",
+    "title": "Règlement du serveur Discord Nova Club",
+    "intro": "",
     "rules": [
-      "Reste respectueux et bienveillant avec tous les membres.",
-      "Pas de spam, de publicité ni de message privé non sollicité.",
-      "Publie chaque message dans le salon adapté.",
-      "Ne partage pas les contenus de la formation en dehors du serveur.",
-      "Respecte les règles de chaque plateforme (eBay, Etsy) et ne vends que des produits que tu as le droit de vendre.",
-      "Aucune arnaque, aucun lien douteux, aucune promesse de gains : les résultats sont individuels et rien n'est garanti.",
-      "Les décisions de l'équipe de modération doivent être respectées."
+      "Il est interdit de contacter les membres en message privé pour vendre des services, formations, bots, produits ou autres ;",
+      "Il est interdit de faire de l'autopromotion sans autorisation (liens, réseaux sociaux, autres Discord, formations concurrentes…) ;",
+      "Il est interdit de tenter de voler, arnaquer ou manipuler les membres du Discord ;",
+      "Il est interdit de poster des résultats dans l'unique but de se faire contacter en MP pour vendre un service ou une formation ;",
+      "Il est interdit de partager des contenus de Nova Club (vidéos, bot, fichiers) à l'extérieur du Discord. Tout partage entraîne un bannissement immédiat et définitif."
     ],
-    "outro": "En cliquant sur le bouton ci-dessous, tu confirmes avoir lu et accepté ce règlement.",
+    "outro": "⚠️ Si quelqu'un te contacte en MP pour l'une de ces raisons → signale-le dans {salon:ouvrir-un-ticket}, rubrique 🚨 Signaler un problème.\n\nEn cliquant sur le bouton ci-dessous, tu confirmes avoir lu et accepté ce règlement.",
     "button_label": "J'ai lu et j'accepte",
     "button_emoji": "✅",
     "success": "✅ Merci ! Le rôle {role} t'a été attribué. Bienvenue dans le club !",
     "already": "ℹ️ Tu as déjà accepté le règlement, tu as déjà le rôle {role}.",
     "published": "✅ Le règlement a été publié dans {channel}.",
-    "rules_title": "📋 Les règles",
-    "outro_title": "✅ Pour continuer"
+    "rules_title": "",
+    "outro_title": "",
+    "numbered": false
   },
   "tickets": {
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-tickets.gif",
     "banner_haut_url": "https://nova-club-bot.novaclub.workers.dev/banniere-tickets-haut.gif",
     "questions_channel_id": "REMPLACE_PAR_ID_SALON_QUESTIONS",
-    "panel_title": "🎫 Support — Nova Club",
-    "panel_description": "Besoin de contacter l'équipe ? Choisis la raison de ta demande dans le menu ci-dessous : un ticket privé sera créé automatiquement. L'équipe répond tous les jours.\n\n**📂 Les catégories**\n{categories}\n\n**⚠️ Avant d'ouvrir un ticket**\nPour les questions sur ta boutique, utilise plutôt le salon {salon_questions}.",
+    "panel_title": "Ouvrir un ticket",
+    "panel_description": "Vous souhaitez contacter notre équipe ?\n\nSélectionnez la raison de votre demande dans le menu ci-dessous et un ticket sera créé automatiquement.\n\n⚠️ Merci de ne pas utiliser les tickets pour des demandes d'aide liées à vos boutiques ou à la formation, utilisez plutôt le salon {salon:questions-aide}.",
     "select_placeholder": "Sélectionne la raison de ton ticket",
     "old_panel": "ℹ️ Ce panneau a été mis à jour : choisis directement la raison de ta demande dans le menu, le ticket se crée tout seul.",
     "categories": [
@@ -97,6 +108,12 @@
         "label": "Autre",
         "emoji": "💡",
         "description": "Toute autre demande"
+      },
+      {
+        "value": "signalement",
+        "label": "Signaler un problème",
+        "emoji": "🚨",
+        "description": "Message privé suspect, arnaque, comportement interdit"
       }
     ],
     "channel_prefix": "ticket-",
@@ -131,7 +148,7 @@
     "label_unknown": "Inconnu",
     "label_attachment": "Pièce jointe",
     "label_embed": "Encadré",
-    "panel_description_aide": "{categories} est remplacé par la liste de tes catégories (section « categories » ci-dessous). {salon_questions} est remplacé par le salon indiqué dans questions_channel_id."
+    "panel_description_aide": "{salon:questions-aide} = salon des questions (voir la section « salons »). Le salon indiqué dans questions_channel_id, s'il est rempli, est utilisé en priorité."
   },
   "formation": {
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-formation.gif",
@@ -154,23 +171,57 @@
   "outils": {
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-outils.gif",
     "banner_haut_url": "https://nova-club-bot.novaclub.workers.dev/banniere-outils-haut.gif",
-    "title": "🛠️ Outils pour ton business",
-    "intro": "Les ressources officielles Nova Club pour lancer et gérer ta boutique en ligne.",
+    "title": "Outils indispensables pour votre business",
+    "intro": "",
     "tools": [
       {
-        "name": "Nova Autopilot",
-        "description": "Le bot qui repère les produits, crée tes fiches, passe tes commandes chez le fournisseur et renvoie les suivis sur eBay.",
-        "url": "https://novaclub.eu/#autopilot"
+        "emoji": "💼",
+        "name": "LegalPlace",
+        "description": "pour lancer ton statut auto-entrepreneur et obtenir ton KBIS facilement et rapidement, sans paperasse.",
+        "link_label": "Créer sa micro-entreprise",
+        "url": "https://www.legalplace.fr/"
       },
       {
-        "name": "Ton espace élève",
-        "description": "Connecte-toi avec ton compte Discord pour accéder à la formation et à Nova Autopilot. Lien d'activation perdu ? Tu peux renvoyer ton accès.",
-        "url": "https://novaclub.eu/connexion.html"
+        "emoji": "🔍",
+        "name": "Alura",
+        "description": "l'outil incontournable pour repérer les tendances Etsy avant tout le monde et sourcer des produits qui cartonnent.",
+        "link_label": "20 $ de crédit offerts en cliquant ici",
+        "url": "https://app.alura.io/sign-up?id=1109527"
       },
       {
-        "name": "La formation Dropshipping eBay & Etsy",
-        "description": "Le programme complet, l'aperçu gratuit et les réponses aux questions fréquentes.",
-        "url": "https://novaclub.eu/"
+        "emoji": "🌐",
+        "name": "AdsPower",
+        "description": "navigateur web qui permet de gérer plusieurs boutiques en parallèle avec des proxys et de camoufler les infos de ton appareil. Indispensable dès que tu passes en multi-boutiques.",
+        "link_label": "Télécharger dès maintenant",
+        "url": "https://www.adspower.com/share/OoNKeb"
+      },
+      {
+        "emoji": "🛜",
+        "name": "Decodo",
+        "description": "fournisseur de proxies résidentiels et mobiles, ultra fiables pour faire tourner tes boutiques en toute sécurité.",
+        "link_label": "Créer un compte dès maintenant",
+        "url": "https://decodo.com/deals/residential-offer?utm_medium=affiliate&utm_source=NovaClub&fpr=novaclub"
+      },
+      {
+        "emoji": "💬",
+        "name": "ChatGPT",
+        "description": "le top pour rédiger tes fiches produits, tes titres SEO et générer des descriptions qui convertissent.",
+        "link_label": "Créer un compte et en profiter dès maintenant",
+        "url": "https://chatgpt.com/"
+      },
+      {
+        "emoji": "📸",
+        "name": "LTX Studio",
+        "description": "un très bon générateur d'images et de vidéos pour habiller tes fiches produits et créer des visuels qui attirent l'œil.",
+        "link_label": "Essayer maintenant",
+        "url": "https://ltx.studio/"
+      },
+      {
+        "emoji": "📦",
+        "name": "Parcels",
+        "description": "pour suivre tous tes colis en un seul endroit, peu importe le transporteur. Gain de temps énorme sur le SAV.",
+        "link_label": "Suivre mes colis",
+        "url": "https://parcelsapp.com/fr"
       }
     ],
     "published": "✅ Le panneau des outils a été publié dans {channel}.",
@@ -179,47 +230,51 @@
   "faq": {
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-faq.gif",
     "banner_haut_url": "https://nova-club-bot.novaclub.workers.dev/banniere-faq-haut.gif",
-    "title": "❓ FAQ",
+    "title": "Foire aux questions — Nova Club",
     "questions": [
       {
-        "question": "Faut-il du stock ou un capital de départ ?",
-        "answer": "Ni l'un ni l'autre. Tu n'achètes le produit qu'une fois la vente encaissée, et c'est ton fournisseur qui expédie. Prévois simplement de quoi avancer tes premières commandes le temps des virements."
+        "question": "J'ai une application / un SaaS et j'aimerais faire une collaboration avec Nova Club, comment faire ?",
+        "answer": "La promotion sans autorisation sur le serveur est strictement interdite. Si tu souhaites nous parler de ton projet, le bon canal est d'ouvrir un ticket dans {salon:ouvrir-un-ticket}. Sois le plus clair possible : un lien, une description précise du service et ce que tu proposes."
       },
       {
-        "question": "Combien de temps avant une première vente ?",
-        "answer": "Cela dépend de la boutique et des produits. La formation te guide étape par étape pour publier tes premières annonces vite ; certains élèves vendent dès la première semaine, d'autres mettent plus longtemps. Rien n'est garanti."
+        "question": "Qu'est-ce que le dropshipping ?",
+        "answer": "C'est vendre un produit sans jamais avoir de stock. Un client commande sur ta boutique eBay ou Etsy, tu passes la commande chez ton fournisseur (Amazon ou AliExpress), et c'est lui qui expédie directement au client. Toi tu encaisses la marge entre les deux prix."
       },
       {
-        "question": "Comment fonctionne Nova Autopilot, et combien coûte-t-il ?",
-        "answer": "Il repère les produits, crée les fiches, passe tes commandes chez le fournisseur et renvoie les suivis. Le premier mois est offert, puis 97 €/mois ou 247 €/trimestre, sans engagement. Tu peux l'arrêter et garder la formation."
+        "question": "C'est mieux de commencer par eBay ou Etsy ?",
+        "answer": "Les deux fonctionnent, c'est pour ça qu'on t'enseigne les deux dans la formation. Si tu dois absolument en choisir un pour démarrer, on recommande plutôt **eBay** — c'est là où le bot Nova Autopilot automatise le plus de choses et où tu génères du volume rapidement."
       },
       {
-        "question": "Comment accéder à Nova Autopilot ?",
-        "answer": "Connecte-toi avec ton compte Discord sur la page de connexion : https://novaclub.eu/connexion.html. Une leçon de la formation montre comment l'installer et le configurer. Lien d'activation perdu ? Tu peux renvoyer ton accès depuis cette page."
+        "question": "Est-ce vraiment autorisé de faire du dropshipping sur Etsy ?",
+        "answer": "Oui et non. Officiellement, Etsy n'adore pas ça. En vrai, tant que ta boutique est bien montée, que tes photos sont retravaillées et que tu gardes la satisfaction client comme priorité absolue, tu passes sous les radars. Etsy peut même pousser tes produits en avant si ta boutique reste clean."
       },
       {
-        "question": "L'accès est-il vraiment à vie ?",
-        "answer": "Oui. Un seul paiement de 297 €, accès illimité aux leçons, mises à jour incluses."
+        "question": "Comment se lancer ?",
+        "answer": "Dès que tu rejoins Nova Club, tu as accès immédiat à toutes les vidéos de formation, au bot Nova Autopilot et au Discord privé des élèves. Tu commences par le module 1, tu suis les vidéos dans l'ordre, et tu lances ta première boutique en quelques jours."
       },
       {
-        "question": "Est-ce adapté à un débutant complet ?",
-        "answer": "Oui. La formation part de zéro : ouverture du compte, paramétrage, premier produit, première commande."
+        "question": "Est-ce que les membres de la formation ont de bons résultats ?",
+        "answer": "Oui, et tous les retours sont partagés publiquement dans le salon {salon:résultats-élèves}. Ce sont des captures réelles de dashboards réels, pas des mises en scène. Tu peux aussi aller voir les vidéos témoignages dans {salon:témoignages}."
       },
       {
-        "question": "Sur quelles plateformes puis-je vendre ?",
-        "answer": "La formation couvre eBay et Etsy. Tu peux commencer par une seule plateforme et ajouter l'autre ensuite."
+        "question": "Puis-je supprimer mes produits pour changer de niche ?",
+        "answer": "Si ta boutique est récente et que tu as publié peu de produits, tu peux encore pivoter sans trop de risque. Au-delà de quelques centaines de listings, on te conseille d'ouvrir une nouvelle boutique pour ne pas brouiller l'algorithme et repartir sur une base saine."
       },
       {
-        "question": "Est-ce autorisé par les plateformes ?",
-        "answer": "Chaque plateforme a ses propres règles. Lis-les avant de vendre et ne vends que des produits que tu as le droit de vendre. L'équipe ne peut pas garantir les décisions des plateformes."
+        "question": "Combien de temps par jour faut-il consacrer à Nova Club ?",
+        "answer": "Entre 30 minutes et 1 heure par jour suffisent, surtout grâce au bot Nova Autopilot qui gère la publication en masse et le traitement des commandes. Tu peux garder ton job ou tes études en parallèle sans problème."
       },
       {
-        "question": "Comment ouvrir un ticket ?",
-        "answer": "Va dans le salon des tickets et choisis la raison de ta demande dans le menu : un salon privé est créé automatiquement entre toi et l'équipe."
+        "question": "L'accès à la formation et au bot est-il immédiat après l'achat ?",
+        "answer": "Oui. Dès que ton paiement est validé, tu as accès à :\n• l'intégralité des vidéos (eBay + Etsy + bonus)\n• le bot Nova Autopilot\n• le Discord privé réservé aux élèves\n• toutes les mises à jour à vie"
+      },
+      {
+        "question": "Le support est-il vraiment réactif ?",
+        "answer": "Oui. L'équipe est présente tous les jours sur le Discord privé. Les coachs et le support répondent généralement en moins d'une heure, et tu peux même échanger en vocal avec eux pour qu'ils regardent ta boutique directement."
       }
     ],
     "published": "✅ La FAQ a été publiée dans {channel}.",
-    "question_emoji": "💬"
+    "question_emoji": "▸"
   },
   "autopilot": {
     "banner_url": "https://nova-club-bot.novaclub.workers.dev/banniere-autopilot.gif",
@@ -340,6 +395,22 @@
     "publish_with_file_failed": "⛔ Discord a refusé l'envoi du message avec la bannière jointe. Vérifie que le bot a « Voir le salon », « Envoyer des messages », « Intégrer des liens » et « Joindre des fichiers » dans ce salon.",
     "video_file_missing": "⚙️ Vidéo introuvable dans public/ : {file}. Copie le fichier .mp4 dans nova-club-bot/public/ puis relance npx wrangler deploy (npm run check-images -- --local vérifie les fichiers). Rien n'a été publié.",
     "video_file_too_big": "⚠️ La vidéo {file} pèse {size}, plus que la limite d'envoi de Discord sur ce serveur ({limit}). Compresse-la (720p, moins de 20 Mo) puis redéploie. Rien n'a été publié.",
-    "video_publish_failed": "⚠️ Le panneau est publié, mais l'envoi de la vidéo a échoué (Discord a refusé le fichier : poids, format ou permissions). Supprime le message publié, vérifie que la vidéo est un .mp4 (H.264/AAC) de moins de 20 Mo, puis relance /panel-formation."
+    "video_publish_failed": "⚠️ Le panneau est publié, mais l'envoi de la vidéo a échoué (Discord a refusé le fichier : poids, format ou permissions). Supprime le message publié, vérifie que la vidéo est un .mp4 (H.264/AAC) de moins de 20 Mo, puis relance /panel-formation.",
+    "salons_missing": "⚠️ Salon(s) introuvable(s) : {salons}. Ils sont écrits en texte simple (non cliquable). Renseigne leur identifiant dans config.json, section « salons », puis republie le panneau."
+  },
+  "salons": {
+    "_aide": "Salons cités dans les textes avec {salon:nom}. Identifiant vide = le bot cherche le salon par son nom (les emojis et « | » devant le nom sont ignorés). Renseigne un identifiant si un salon n'est pas trouvé ou s'il a un autre nom.",
+    "règlement": "1556574078197047296",
+    "commence-ici": "",
+    "discussion": "",
+    "questions-aide": "",
+    "résultats-élèves": "",
+    "témoignages": "",
+    "ventes-auto": "",
+    "ouvrir-un-ticket": "",
+    "faq": "",
+    "outils": "",
+    "annonces": "",
+    "rejoins-nous": ""
   }
 }
