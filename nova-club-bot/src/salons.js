@@ -1,4 +1,5 @@
 // Salons cités dans les textes avec {salon:nom} → mention cliquable <#identifiant>.
+// Dans config.json (« salons »), une valeur peut être un identifiant, ou le NOM d'un autre salon (alias).
 // L'identifiant vient de config.json (« salons »), sinon le bot cherche le salon par son nom sur le serveur
 // (les emojis et séparateurs devant le nom, comme « 💎｜rejoins-nous », sont ignorés). Un salon introuvable est écrit
 // en texte simple (#nom) et signalé à l'administrateur.
@@ -24,9 +25,12 @@ export function salonNames(body) {
   return names;
 }
 
+// Valeur de config.salons[name] : un identifiant, ou le nom d'un autre salon (alias), ou vide (= chercher « name »).
+const configured = (name) => String(config.salons?.[name] ?? "").trim();
+
 function explicitId(name) {
-  const fromConfig = config.salons?.[name];
-  if (SNOWFLAKE.test(String(fromConfig ?? ""))) return fromConfig;
+  const fromConfig = configured(name);
+  if (SNOWFLAKE.test(fromConfig)) return fromConfig;
   // Compatibilité : l'ancien réglage tickets.questions_channel_id désigne le salon des questions.
   if (name === "questions-aide" && SNOWFLAKE.test(String(config.tickets?.questions_channel_id ?? ""))) return config.tickets.questions_channel_id;
   return null;
@@ -54,7 +58,7 @@ export async function resolveSalons(env, interaction, body) {
   const missing = [];
   for (const [name, id] of ids) {
     if (id) continue;
-    const key = normalizeName(name);
+    const key = normalizeName(configured(name) || name); // alias éventuel : « ouvrir-un-ticket » → « questions-aide »
     const found = byName.find((c) => c.key === key) ?? byName.find((c) => c.key.endsWith(`-${key}`));
     if (found) ids.set(name, found.id);
     else missing.push(name);

@@ -97,6 +97,8 @@ const CHANNELS = [
   { id: SALON(7), type: 0, name: "❔｜faq" },
   { id: SALON(8), type: 0, name: "🛠️｜outils" },
   { id: SALON(9), type: 5, name: "📣｜annonces" },
+  { id: "1111000000000000010", type: 0, name: "📜｜règlement" },
+  { id: "1111000000000000011", type: 0, name: "📖｜commence-ici" },
 ];
 const defaultRoutes = () => [
   ["GET", /\/guilds\/\d+\/channels$/, () => jsonRes(CHANNELS)],
@@ -241,7 +243,7 @@ test("/panel-reglement : texte du serveur, puces, salon du ticket cliquable, bou
   assert.ok(!/\*\*1\.\*\*/.test(e.description));
   assert.match(e.description, /• Il est interdit de contacter les membres en message privé pour vendre des services, formations, bots, produits ou autres ;/);
   assert.match(e.description, /Tout partage entraîne un bannissement immédiat et définitif\./);
-  assert.ok(e.description.includes(`⚠️ Si quelqu'un te contacte en MP pour l'une de ces raisons → signale-le dans <#${SALON(6)}>, rubrique 🚨 Signaler un problème.`));
+  assert.ok(e.description.includes(`⚠️ Si quelqu'un te contacte en MP pour l'une de ces raisons → signale-le dans <#${SALON(2)}>, rubrique 🚨 Signaler un problème.`));
   assert.equal(e.footer.text, "NOVA CLUB | E-commerce");
   assert.ok(!e.description.includes("{salon:"), "tous les salons sont remplacés");
   assert.equal(buttons(body)[0].custom_id, "rules:accept");
@@ -255,13 +257,13 @@ test("/panel-infos : « Commence ici » avec salons cliquables et réseaux offic
   const e = assertLayout(body, "banniere-informations", "Bienvenue sur le Discord Nova Club");
   assert.match(e.description, /^La communauté privée des élèves de la formation dropshipping eBay & Etsy 🚀/);
   assert.ok(e.description.includes("📌 **Commence ici**"));
-  assert.ok(e.description.includes("📖 Merci de lire le règlement → <#1556574078197047296>")); // identifiant du règlement conservé
+  assert.ok(e.description.includes("📖 Merci de lire le règlement → <#1111000000000000010>")); // « règlement », et non « commence-ici »
   assert.ok(e.description.includes(`💬 Pour discuter avec la communauté → <#${SALON(1)}>`));
   assert.ok(e.description.includes(`❓ Pour poser tes questions sur la formation ou ta boutique → <#${SALON(2)}>`));
   assert.ok(e.description.includes(`💰 Pour partager tes résultats et ventes → <#${SALON(3)}>`));
   assert.ok(e.description.includes(`🎥 Pour voir les témoignages des élèves → <#${SALON(4)}>`));
   assert.ok(e.description.includes(`🔥 Pour voir les nouvelles ventes auto en direct → <#${SALON(5)}>`));
-  assert.ok(e.description.includes(`✉️ Pour contacter notre équipe → <#${SALON(6)}>`));
+  assert.ok(e.description.includes(`✉️ Pour contacter notre équipe → <#${SALON(2)}>`));
   assert.ok(e.description.includes(`❔ Pour les questions fréquentes → <#${SALON(7)}>`));
   assert.ok(e.description.includes(`🛠️ La liste des outils qu'on utilise → <#${SALON(8)}>`));
   assert.ok(e.description.includes("🌐 Nos réseaux officiels"));
@@ -294,7 +296,7 @@ test("/panel-tickets : texte « Ouvrir un ticket », consigne vers le salon des 
 test("salons : résolus par leur nom (emoji et séparateur ignorés, accents compris), types texte/annonces seulement", async () => {
   const { body } = await publish("panel-faq");
   const d = body.embeds[0].description;
-  assert.ok(d.includes(`<#${SALON(6)}>`)); // ouvrir-un-ticket ← « ✉️｜ouvrir-un-ticket »
+  assert.ok(d.includes(`<#${SALON(2)}>`)); // ouvrir-un-ticket → alias de « questions-aide » dans config.json
   assert.ok(d.includes(`<#${SALON(3)}>`)); // résultats-élèves ← « 💰｜résultats-élèves »
   assert.ok(d.includes(`<#${SALON(4)}>`)); // témoignages
   assert.ok(!d.includes("900000000000000002")); // le salon vocal « discussion » est ignoré
@@ -308,7 +310,29 @@ test("salons : un identifiant dans config.json (salons) prime sur la recherche p
     const { body } = await publish("panel-reglement");
     assert.ok(body.embeds[0].description.includes("<#222222222222222222>"));
   } finally {
-    config.salons["ouvrir-un-ticket"] = "";
+    config.salons["ouvrir-un-ticket"] = "questions-aide";
+  }
+});
+
+test("salons : « ouvrir-un-ticket » pointe vers questions-aide (alias), « règlement » est trouvé par son nom", async () => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  assert.equal(config.salons["ouvrir-un-ticket"], "questions-aide");
+  assert.equal(config.salons["règlement"], ""); // l'ancien identifiant désignait en réalité « commence-ici »
+  const { body } = await publish("panel-infos");
+  const d = body.embeds[0].description;
+  assert.ok(d.includes("Merci de lire le règlement → <#1111000000000000010>"));
+  assert.ok(d.includes(`Pour contacter notre équipe → <#${SALON(2)}>`));
+  assert.ok(!d.includes("#ouvrir-un-ticket"));
+});
+
+test("salons : alias vide → le salon est cherché sous son propre nom", async () => {
+  const config = (await import("../config.json", { with: { type: "json" } })).default;
+  config.salons["ouvrir-un-ticket"] = "";
+  try {
+    const { body } = await publish("panel-reglement");
+    assert.ok(body.embeds[0].description.includes(`<#${SALON(6)}>`)); // « ✉️｜ouvrir-un-ticket »
+  } finally {
+    config.salons["ouvrir-un-ticket"] = "questions-aide";
   }
 });
 
@@ -331,7 +355,7 @@ test("salons : tous les identifiants renseignés → aucune requête vers la lis
 });
 
 test("salons : salon introuvable → texte simple et avertissement clair, le panneau est quand même publié", async () => {
-  route("GET", /\/guilds\/\d+\/channels$/, () => jsonRes(CHANNELS.filter((c) => !/ouvrir-un-ticket/.test(c.name))));
+  route("GET", /\/guilds\/\d+\/channels$/, () => jsonRes(CHANNELS.filter((c) => !/questions-aide/.test(c.name))));
   const { body, edit } = await publish("panel-reglement");
   assert.ok(body.embeds[0].description.includes("**#ouvrir-un-ticket**"));
   assert.match(edit, /Salon\(s\) introuvable\(s\) : #ouvrir-un-ticket/);
@@ -500,7 +524,7 @@ test("/panel-faq : 10 questions du serveur, salons cliquables", async () => {
   ]) {
     assert.ok(e.description.includes(`**▸ ${q}**`), q);
   }
-  assert.ok(e.description.includes(`le bon canal est d'ouvrir un ticket dans <#${SALON(6)}>`));
+  assert.ok(e.description.includes(`le bon canal est d'ouvrir un ticket dans <#${SALON(2)}>`));
   assert.ok(e.description.includes(`partagés publiquement dans le salon <#${SALON(3)}>`));
   assert.ok(e.description.includes(`les vidéos témoignages dans <#${SALON(4)}>`));
   assert.ok(e.description.includes("• l'intégralité des vidéos (eBay + Etsy + bonus)\n• le bot Nova Autopilot"));

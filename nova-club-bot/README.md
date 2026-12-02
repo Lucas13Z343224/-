@@ -570,8 +570,9 @@ Les textes des panneaux **infos, règlement, tickets, outils et FAQ** reprennent
 - Le bot cherche le salon **par son nom** sur ton serveur : les emojis et séparateurs devant le nom (`💬｜discussion`), les majuscules et les accents sont ignorés. Seuls les salons textes, annonces et forums sont retenus (pas les salons vocaux ni les catégories). Cela coûte une requête de plus à chaque publication.
 - Si un salon a un autre nom, ou n'est pas trouvé, renseigne son identifiant dans la section **`salons`** de `config.json` (clic droit sur le salon, « Copier l'identifiant »). Un identifiant renseigné est utilisé en priorité, sans recherche.
 - Le salon des questions peut aussi se donner avec l'ancien réglage `tickets.questions_channel_id`.
+- Une valeur peut aussi être **le nom d'un autre salon** (alias). Chez Nova Club, `"ouvrir-un-ticket": "questions-aide"` fait pointer tous les liens « contacter l'équipe / ouvrir un ticket » vers `questions-aide`, où se trouve le panneau des tickets. Pour un autre salon, mets son nom ou son identifiant.
 - Un salon introuvable est écrit en texte simple (**#nom**) et le bot te le signale après la publication : le panneau est quand même publié.
-- Noms attendus : règlement, commence-ici, discussion, questions-aide, résultats-élèves, témoignages, ventes-auto, ouvrir-un-ticket, faq, outils, annonces, rejoins-nous (le règlement a déjà son identifiant).
+- Noms attendus : règlement, commence-ici, discussion, questions-aide, résultats-élèves, témoignages, ventes-auto, ouvrir-un-ticket, faq, outils, annonces, rejoins-nous (laisse vide pour une recherche par nom).
 
 **Réseaux officiels** (`infos.reseaux`) : seul le site web est renseigné. Ajoute l'adresse (`https://…`) de Discord, YouTube, TikTok ou Instagram pour les afficher ; les lignes sans adresse sont masquées.
 

@@ -399,15 +399,15 @@
     "salons_missing": "⚠️ Salon(s) introuvable(s) : {salons}. Ils sont écrits en texte simple (non cliquable). Renseigne leur identifiant dans config.json, section « salons », puis republie le panneau."
   },
   "salons": {
-    "_aide": "Salons cités dans les textes avec {salon:nom}. Identifiant vide = le bot cherche le salon par son nom (les emojis et « | » devant le nom sont ignorés). Renseigne un identifiant si un salon n'est pas trouvé ou s'il a un autre nom.",
-    "règlement": "1556574078197047296",
+    "_aide": "Salons cités dans les textes avec {salon:nom}. Valeur vide = le bot cherche le salon par son nom (les emojis et « | » devant le nom sont ignorés). Une valeur peut aussi être un identifiant (clic droit, Copier l'identifiant) ou le nom d'un autre salon : « ouvrir-un-ticket »: « questions-aide » fait pointer ce lien vers questions-aide.",
+    "règlement": "",
     "commence-ici": "",
     "discussion": "",
     "questions-aide": "",
     "résultats-élèves": "",
     "témoignages": "",
     "ventes-auto": "",
-    "ouvrir-un-ticket": "",
+    "ouvrir-un-ticket": "questions-aide",
     "faq": "",
     "outils": "",
     "annonces": "",
