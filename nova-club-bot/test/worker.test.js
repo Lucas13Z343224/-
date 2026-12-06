@@ -1522,3 +1522,102 @@ test("les 11 commandes sont enregistrées, avec des descriptions de 100 caractè
   assert.equal(names.length, 11);
   assert.ok(COMMANDS.every((c) => c.description.length <= 100 && /^[a-z0-9-]+$/.test(c.name)));
 });
+
+// ── npm run jeton : met à jour le jeton partout, après vérification par Discord ─
+import http from "node:http";
+import { spawn } from "node:child_process";
+
+// Jeton FACTICE, assemblé à l'exécution : écrit d'un seul bloc, GitHub le prendrait pour un vrai jeton Discord.
+const JETON = ["x".repeat(24), "y".repeat(6), "z".repeat(38)].join(".");
+const INSTALLER = fileURLToPath(new URL("../scripts/installer-jeton.js", import.meta.url));
+
+async function withFakeDiscord(handler, fn) {
+  const server = http.createServer(handler);
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    return await fn(`http://127.0.0.1:${server.address().port}`);
+  } finally {
+    server.close();
+  }
+}
+
+function runInstaller(api, envFile, input) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [INSTALLER, "--local-seulement"], { env: { ...process.env, NOVA_DISCORD_API: api, NOVA_ENV_FILE: envFile } });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("close", (code) => resolve({ code, out }));
+    child.stdin.end(input);
+  });
+}
+
+const envDir = () => mkdtempSync(join(tmpdir(), "nova-env-"));
+
+test("npm run jeton : jeton valide → .env mis à jour, autres lignes intactes, jamais affiché", async () => {
+  const file = join(envDir(), ".env");
+  writeFileSync(file, "DISCORD_APPLICATION_ID=111\r\nDISCORD_TOKEN=ancien.jeton.perime\r\nDISCORD_GUILD_ID=222\r\n");
+  let auth;
+  await withFakeDiscord((req, res) => {
+    auth = req.headers.authorization;
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ id: "1", username: "NOVA CLUB" }));
+  }, async (api) => {
+    const { code, out } = await runInstaller(api, file, ` "${JETON}" \n`); // guillemets et espaces tolérés
+    assert.equal(code, 0);
+    assert.equal(auth, `Bot ${JETON}`); // c'est bien Discord qui a validé le jeton
+    assert.match(out, /Jeton valide : bot « NOVA CLUB »/);
+    assert.ok(!out.includes(JETON), "le jeton ne doit jamais être affiché");
+  });
+  const after = readFileSync(file, "utf8");
+  assert.equal(after, `DISCORD_APPLICATION_ID=111\r\nDISCORD_TOKEN=${JETON}\r\nDISCORD_GUILD_ID=222\r\n`); // fins de ligne conservées
+  assert.ok(!after.startsWith("﻿")); // pas de BOM
+});
+
+test("npm run jeton : jeton refusé par Discord (401) → rien n'est modifié, message clair", async () => {
+  const file = join(envDir(), ".env");
+  const original = "DISCORD_TOKEN=ancien.jeton.perime\nDISCORD_GUILD_ID=222\n";
+  writeFileSync(file, original);
+  await withFakeDiscord((req, res) => { res.statusCode = 401; res.end("{}"); }, async (api) => {
+    const { code, out } = await runInstaller(api, file, `${JETON}\n`);
+    assert.equal(code, 1);
+    assert.match(out, /Discord refuse ce jeton/);
+    assert.match(out, /Reset Token/);
+    assert.match(out, /Rien n'a été modifié/);
+    assert.ok(!out.includes(JETON));
+  });
+  assert.equal(readFileSync(file, "utf8"), original);
+});
+
+test("npm run jeton : texte qui n'est pas un jeton → refusé sans appeler Discord", async () => {
+  const file = join(envDir(), ".env");
+  writeFileSync(file, "DISCORD_TOKEN=x\n");
+  let called = false;
+  await withFakeDiscord((req, res) => { called = true; res.end("{}"); }, async (api) => {
+    for (const bad of ["", "pas un jeton", "abc.def"]) {
+      const { code, out } = await runInstaller(api, file, `${bad}\n`);
+      assert.equal(code, 1, bad);
+      assert.match(out, /Aucun jeton reçu|n'est pas un jeton/, bad);
+    }
+  });
+  assert.equal(called, false);
+  assert.equal(readFileSync(file, "utf8"), "DISCORD_TOKEN=x\n");
+});
+
+test("npm run jeton : .env sans ligne DISCORD_TOKEN → la ligne est ajoutée", async () => {
+  const file = join(envDir(), ".env");
+  writeFileSync(file, "DISCORD_GUILD_ID=222\n");
+  await withFakeDiscord((req, res) => res.end(JSON.stringify({ username: "NOVA" })), async (api) => {
+    assert.equal((await runInstaller(api, file, `${JETON}\n`)).code, 0);
+  });
+  assert.equal(readFileSync(file, "utf8"), `DISCORD_GUILD_ID=222\nDISCORD_TOKEN=${JETON}\n`);
+});
+
+test("npm run jeton : Discord injoignable → message clair, .env intact", async () => {
+  const file = join(envDir(), ".env");
+  writeFileSync(file, "DISCORD_TOKEN=garde\n");
+  const { code, out } = await runInstaller("http://127.0.0.1:1", file, `${JETON}\n`);
+  assert.equal(code, 1);
+  assert.match(out, /Impossible de joindre Discord/);
+  assert.equal(readFileSync(file, "utf8"), "DISCORD_TOKEN=garde\n");
+});

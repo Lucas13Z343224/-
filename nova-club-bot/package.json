@@ -12,7 +12,8 @@
     "invite": "node --env-file=.env scripts/invite-url.js",
     "test": "node --test",
     "check-images": "node scripts/check-images.js",
-    "banniere": "node scripts/convertir-banniere.js"
+    "banniere": "node scripts/convertir-banniere.js",
+    "jeton": "node scripts/installer-jeton.js"
   },
   "engines": {
     "node": ">=20.6"

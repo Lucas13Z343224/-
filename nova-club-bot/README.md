@@ -562,6 +562,21 @@ npm run check-images
 ```
 Pas besoin de `npm run register`. Puis republie `/panel-formation` et supprime l'ancien message.
 
+## Changer le jeton du bot en une commande : `npm run jeton`
+
+Quand tu réinitialises le jeton dans le portail Discord (**Bot**, **Reset Token**, **Copy**), il faut le mettre à **trois endroits** : le `.env`, le secret Cloudflare et… un test que ça marche. La commande fait tout :
+
+```powershell
+npm run jeton
+```
+1. Elle te demande de **coller le jeton** (clic droit ; rien ne s'affiche).
+2. Elle demande à **Discord** si le jeton est valide. S'il est refusé, **rien n'est modifié** et elle te dit quoi faire.
+3. Elle écrit le jeton dans `.env` (les autres lignes ne bougent pas).
+4. Elle l'envoie au secret Cloudflare `DISCORD_TOKEN`.
+5. Elle enregistre les commandes slash.
+
+Le jeton n'est jamais affiché ni écrit ailleurs que dans `.env` et dans Cloudflare : ne le colle pas dans une conversation, un message ou un fichier du dépôt. Si Cloudflare demande de te connecter, lance d'abord `npx wrangler login`.
+
 ## Salons privés « EBAY X ETSY » : liens utiles, dashboard, FAQ Nova Autopilot
 
 Trois commandes (administrateurs seulement) publient du **texte brut**, tel quel, sans encadré ni bannière. Lance chacune **dans son salon** (ou avec l'option `salon`) :
