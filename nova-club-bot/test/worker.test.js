@@ -625,6 +625,10 @@ test("tous les panneaux respectent les limites de Discord", async () => {
     const { PANELS } = await import("../src/panels.js");
     for (const [name, panel] of Object.entries(PANELS)) {
       const msg = panel.build();
+      if (msg._plain) {
+        assert.ok(msg._plain.every((m) => m.content.length <= 2000), `${name} : message de plus de 2000 caractères`);
+        continue;
+      }
       assert.ok(msg.embeds.length <= 10, name);
       let total = 0;
       for (const e of msg.embeds) {
@@ -1427,4 +1431,94 @@ test("npm run banniere --appliquer : remplace aussi une variante déjà appliqu�
   assert.equal(JSON.parse(readFileSync(config, "utf8")).formation.banner_haut_url, "https://x.example/banniere-formation-haut-contour.gif");
   run("--retablir");
   assert.equal(JSON.parse(readFileSync(config, "utf8")).formation.banner_haut_url, "https://x.example/banniere-formation-haut.gif");
+});
+
+// ── Messages de texte brut : raccourcis, dashboard, FAQ Nova Autopilot ──────
+import { splitText } from "../src/texte.js";
+import { COMMANDS } from "../src/commands.js";
+
+const plainPosts = () => calls.filter((c) => c.method === "POST" && c.url.endsWith("/channels/999000000000000000/messages")).map((c) => JSON.parse(c.body));
+const textOf = (key) => (Array.isArray(cfg[key].text) ? cfg[key].text.join("\n") : cfg[key].text);
+
+test("découpe : chaque morceau ≤ 2000 caractères, texte d'origine retrouvé en recollant avec une ligne vide", () => {
+  for (const key of ["liens_utiles", "dashboard", "faq_autopilot"]) {
+    const text = textOf(key);
+    const chunks = splitText(text);
+    assert.ok(chunks.every((c) => c.length <= 2000), key);
+    assert.equal(chunks.join("\n\n"), text, key); // aucune reformulation, aucun caractère perdu
+  }
+});
+
+test("découpe : un titre ou un séparateur n'est jamais seul à la fin d'un morceau", () => {
+  const chunks = splitText(textOf("liens_utiles"));
+  for (const c of chunks) {
+    const last = c.split("\n\n").at(-1);
+    assert.ok(!(/^#{1,3} /.test(last) && !last.includes("\n")), `titre isolé : ${last}`);
+    assert.ok(!/^═+$/.test(last), "séparateur isolé");
+  }
+});
+
+test("découpe : un paragraphe trop long est coupé à une fin de ligne", () => {
+  const long = Array.from({ length: 120 }, (_, i) => `ligne ${i} ${"x".repeat(30)}`).join("\n");
+  const chunks = splitText(long);
+  assert.ok(chunks.length > 1 && chunks.every((c) => c.length <= 2000));
+  assert.equal(chunks.join("\n"), long);
+});
+
+test("/panel-liens : 3 messages à la suite dans le salon, texte identique, sans aperçu de lien ni encadré", async () => {
+  await publish("panel-liens");
+  const posts = plainPosts();
+  assert.ok(posts.length >= 2 && posts.every((p) => p.content.length <= 2000));
+  assert.equal(posts.map((p) => p.content).join("\n\n"), textOf("liens_utiles"));
+  assert.ok(posts.every((p) => p.flags === 4 && !p.embeds && !p.attachments)); // 4 = SUPPRESS_EMBEDS
+  assert.ok(posts[0].content.startsWith("# 🔗 LES RACCOURCIS ESSENTIELS POUR GÉRER VOTRE ACTIVITÉ EBAY & ETSY"));
+  assert.ok(posts.at(-1).content.endsWith("simplifier la gestion quotidienne de vos boutiques eBay et Etsy !**"));
+  assert.deepEqual(assetCalls, []); // aucune image
+  const all = posts.map((p) => p.content).join("\n");
+  for (const url of ["https://www.ebay.fr/sh/ovw", "https://ebay.fr/sh/str/edit", "https://www.etsy.com/your/shops/me/finances/payment-account", "https://help.etsy.com/hc/requests/new"]) assert.ok(all.includes(url), url);
+  const edit = JSON.parse(originalEdit().body).content;
+  assert.match(edit, new RegExp(`publiés dans <#999000000000000000> \\(${posts.length} messages\\)`));
+});
+
+test("/panel-dashboard : un message avec le texte et le bouton lien sous le message", async () => {
+  await publish("panel-dashboard");
+  const posts = plainPosts();
+  assert.equal(posts.length, 1);
+  assert.ok(posts[0].content.startsWith("# 🎓 Accède à ta formation eBay & Etsy en 2 clics"));
+  assert.ok(posts[0].content.includes("✅ Les **37 vidéos** de la formation Dropshipping eBay & Etsy"));
+  assert.ok(posts[0].content.includes("2. Clique sur **\"Se connecter avec Discord\"**"));
+  const [btn] = posts[0].components[0].components;
+  assert.equal(btn.type, 2);
+  assert.equal(btn.style, 5); // bouton Link
+  assert.equal(btn.label, "🚀 Accéder à mon dashboard");
+  assert.equal(btn.url, "https://novaclub.eu/dashboard.html");
+});
+
+test("/panel-faq-autopilot : texte complet, les :point_right: sont écrits 👉", async () => {
+  await publish("panel-faq-autopilot");
+  const posts = plainPosts();
+  const all = posts.map((p) => p.content).join("\n\n");
+  assert.ok(!all.includes(":point_right:"));
+  assert.equal(all.match(/👉/g).length, 12); // 12 « :point_right: » dans le texte d'origine
+  assert.ok(all.startsWith("🔔 Questions fréquentes sur Nova Autopilot — eBay & Etsy 🔔"));
+  assert.equal(all.match(/^\*\*[^*\n]+\*\*$/gm).length, 9); // 9 questions
+  assert.ok(all.includes("https://www.etsy.com/seller-handbook/article/889180081087"));
+  assert.ok(all.includes('Erreur "Partenaire de production requis" (Etsy)'));
+  assert.ok(posts.every((p) => p.content.length <= 2000 && p.flags === 4));
+});
+
+test("les trois commandes de texte sont réservées aux administrateurs", async () => {
+  for (const name of ["panel-liens", "panel-dashboard", "panel-faq-autopilot"]) {
+    calls = [];
+    const r = await send({ type: 2, member, channel_id: "1", data: { name } });
+    assert.match(r.data.data.content, /administrateurs/, name);
+    assert.equal(calls.length, 0, name);
+  }
+});
+
+test("les 11 commandes sont enregistrées, avec des descriptions de 100 caractères maximum", () => {
+  const names = COMMANDS.map((c) => c.name);
+  for (const n of ["panel-liens", "panel-dashboard", "panel-faq-autopilot", "annonce"]) assert.ok(names.includes(n), n);
+  assert.equal(names.length, 11);
+  assert.ok(COMMANDS.every((c) => c.description.length <= 100 && /^[a-z0-9-]+$/.test(c.name)));
 });

@@ -562,6 +562,23 @@ npm run check-images
 ```
 Pas besoin de `npm run register`. Puis republie `/panel-formation` et supprime l'ancien message.
 
+## Salons privés « EBAY X ETSY » : liens utiles, dashboard, FAQ Nova Autopilot
+
+Trois commandes (administrateurs seulement) publient du **texte brut**, tel quel, sans encadré ni bannière. Lance chacune **dans son salon** (ou avec l'option `salon`) :
+
+| Commande | Salon | Ce qu'elle publie |
+|---|---|---|
+| `/panel-liens` | `#liens-utiles` | Les raccourcis eBay et Etsy (Hub Vendeur, politiques, aide, mode vacances, marchés…) |
+| `/panel-dashboard` | `#formation` | « Accède à ta formation eBay & Etsy en 2 clics » + bouton **🚀 Accéder à mon dashboard** (lien vers `novaclub.eu/dashboard.html`) |
+| `/panel-faq-autopilot` | `#faq-nova-autopilot` | Les 9 questions fréquentes sur Nova Autopilot (eBay et Etsy) |
+
+- **Texte à l'identique :** les textes sont dans `config.json`, sections `liens_utiles`, `dashboard` et `faq_autopilot` (une ligne du tableau = une ligne du message). Modifie-les là, redéploie, puis relance la commande.
+- **Limite de 2000 caractères :** Discord refuse un message plus long. Le bot coupe donc aux lignes vides, **jamais au milieu d'un paragraphe**, et garde ensemble un titre (`#`, `##`, `###`) ou un séparateur `═══` et le paragraphe qui le suit. Les liens utiles font 3 messages (eBay, Etsy, fin), la FAQ en fait 2. Recollés, les morceaux redonnent exactement le texte d'origine.
+- **Pas d'aperçu de lien :** les messages sont publiés avec les aperçus désactivés, sinon chaque lien afficherait une grande vignette.
+- **`:point_right:`** est écrit **👉** dans la FAQ : Discord n'affiche pas les raccourcis `:nom:` envoyés par un bot, on verrait le texte brut.
+- Il faut juste que le bot puisse **voir le salon et y envoyer des messages** (catégorie privée : ajoute le rôle du bot dans les permissions de la catégorie).
+- Après un changement de commandes : `npm run register`.
+
 ## Messages du serveur et salons cités
 
 Les textes des panneaux **infos, règlement, tickets, outils et FAQ** reprennent le fichier de messages du serveur (« Commence ici », règlement, ouvrir un ticket, outils, FAQ), avec le pied de page « NOVA CLUB | E-commerce ». Tout est modifiable dans `config.json`.

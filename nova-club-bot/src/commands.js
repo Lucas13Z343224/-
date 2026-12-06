@@ -60,5 +60,8 @@ export const COMMANDS = [
   adminCommand("panel-outils", config.commands.panel_outils),
   adminCommand("panel-faq", config.commands.panel_faq),
   adminCommand("panel-autopilot", config.commands.panel_autopilot),
+  adminCommand("panel-liens", config.commands.panel_liens),
+  adminCommand("panel-dashboard", config.commands.panel_dashboard),
+  adminCommand("panel-faq-autopilot", config.commands.panel_faq_autopilot),
   annonceCommand,
 ];

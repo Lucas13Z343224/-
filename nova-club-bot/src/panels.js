@@ -4,6 +4,7 @@
 // Le menu déroulant ou les boutons sont placés sous le message.
 import config from "../config.json" with { type: "json" };
 import { COLOR, UserError, fill } from "./discord.js";
+import { splitText } from "./texte.js";
 
 const SNOWFLAKE = /^\d{17,20}$/;
 const EMBED_DESCRIPTION_MAX = 4096;
@@ -296,6 +297,23 @@ export function annoncePanel({ title, text, imageValue }) {
   return message([embed({ title, description: text, image: b.image })], undefined, b.content, b.bannerEmbed, b.file);
 }
 
+// ── Messages de texte brut (publiés tels quels, sans encadré ni bannière) ────
+const joinLines = (text) => (Array.isArray(text) ? text.join("\n") : String(text ?? ""));
+
+// Renvoie { _plain: [{ content, components? }, …] } : un message par morceau de 2000 caractères maximum.
+function plainMessages(text, components) {
+  const chunks = splitText(joinLines(text));
+  return { _plain: chunks.map((content, i) => ({ content, ...(components && i === chunks.length - 1 ? { components } : {}) })) };
+}
+
+export const liensPanel = () => plainMessages(config.liens_utiles.text);
+export const faqAutopilotPanel = () => plainMessages(config.faq_autopilot.text);
+export function dashboardPanel() {
+  const d = config.dashboard;
+  const url = checkUrl(d.url, "dashboard.url");
+  return plainMessages(d.text, [row({ type: 2, style: 5, label: d.button_label, url })]);
+}
+
 export const PANELS = {
   "panel-infos": { build: infosPanel, published: () => config.infos.published },
   "panel-reglement": { build: reglementPanel, published: () => config.reglement.published },
@@ -304,6 +322,9 @@ export const PANELS = {
   "panel-outils": { build: outilsPanel, published: () => config.outils.published },
   "panel-faq": { build: faqPanel, published: () => config.faq.published },
   "panel-autopilot": { build: autopilotPanel, published: () => config.autopilot.published },
+  "panel-liens": { build: liensPanel, published: () => config.liens_utiles.published },
+  "panel-dashboard": { build: dashboardPanel, published: () => config.dashboard.published },
+  "panel-faq-autopilot": { build: faqAutopilotPanel, published: () => config.faq_autopilot.published },
 };
 
 // Dernière ligne du contenu si c'est une adresse https seule sur sa ligne (= la bannière du haut).
