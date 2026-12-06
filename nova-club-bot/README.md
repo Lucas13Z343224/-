@@ -281,7 +281,7 @@ Pour que le rôle Staff soit vraiment notifié à l'ouverture d'un ticket, activ
 npm run register
 ```
 
-Résultat attendu : `✅ 8 commandes enregistrées : /panel-infos, /panel-reglement, /panel-tickets, /panel-formation, /panel-outils, /panel-faq, /panel-autopilot, /annonce`.
+Résultat attendu : `✅ 11 commandes enregistrées : /panel-infos, /panel-reglement, /panel-tickets, /panel-formation, /panel-outils, /panel-faq, /panel-autopilot, /panel-liens, /panel-dashboard, /panel-faq-autopilot, /annonce`.
 Les commandes sont enregistrées pour ton serveur uniquement : elles apparaissent tout de suite.
 Relance cette commande si tu modifies les descriptions des commandes dans `config.json`.
 
