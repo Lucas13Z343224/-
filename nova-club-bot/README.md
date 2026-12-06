@@ -569,7 +569,7 @@ Quand tu réinitialises le jeton dans le portail Discord (**Bot**, **Reset Token
 ```powershell
 npm run jeton
 ```
-1. Elle te demande de **coller le jeton** (clic droit ; rien ne s'affiche).
+1. Elle te demande de **coller le jeton** (rien ne s'affiche). **Si le collage ne marche pas dans ta fenêtre**, copie le jeton avec « Copy » puis lance `npm run jeton -- --presse-papiers` : elle le lit directement dans le presse-papiers (ou appuie simplement sur Entrée à la question).
 2. Elle demande à **Discord** si le jeton est valide. S'il est refusé, **rien n'est modifié** et elle te dit quoi faire.
 3. Elle écrit le jeton dans `.env` (les autres lignes ne bougent pas).
 4. Elle l'envoie au secret Cloudflare `DISCORD_TOKEN`.

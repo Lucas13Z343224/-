@@ -1621,3 +1621,27 @@ test("npm run jeton : Discord injoignable → message clair, .env intact", async
   assert.match(out, /Impossible de joindre Discord/);
   assert.equal(readFileSync(file, "utf8"), "DISCORD_TOKEN=garde\n");
 });
+
+test("npm run jeton --presse-papiers : lit le jeton copié, sans rien coller", async () => {
+  const file = join(envDir(), ".env");
+  writeFileSync(file, "DISCORD_TOKEN=ancien\n");
+  await withFakeDiscord((req, res) => res.end(JSON.stringify({ username: "NOVA CLUB" })), async (api) => {
+    const run = (clip) =>
+      new Promise((resolve) => {
+        const child = spawn(process.execPath, [INSTALLER, "--local-seulement", "--presse-papiers"], { env: { ...process.env, NOVA_DISCORD_API: api, NOVA_ENV_FILE: file, NOVA_CLIPBOARD_TEXT: clip } });
+        let out = "";
+        child.stdout.on("data", (d) => (out += d));
+        child.stderr.on("data", (d) => (out += d));
+        child.on("close", (code) => resolve({ code, out }));
+        child.stdin.end();
+      });
+    const empty = await run("");
+    assert.equal(empty.code, 1);
+    assert.match(empty.out, /presse-papiers est vide/);
+    assert.equal(readFileSync(file, "utf8"), "DISCORD_TOKEN=ancien\n");
+    const ok = await run(`${JETON}\r\n`);
+    assert.equal(ok.code, 0);
+    assert.ok(!ok.out.includes(JETON));
+  });
+  assert.equal(readFileSync(file, "utf8"), `DISCORD_TOKEN=${JETON}\n`);
+});

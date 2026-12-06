@@ -14,6 +14,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const ENV_FILE = process.env.NOVA_ENV_FILE ?? path.join(ROOT, ".env");
 const API = process.env.NOVA_DISCORD_API ?? "https://discord.com/api/v10";
 const onlyLocal = process.argv.includes("--local-seulement"); // .env seulement (tests)
+const fromClipboard = process.argv.includes("--presse-papiers"); // lit le jeton copié, sans rien coller
 const isWindows = process.platform === "win32";
 
 const fail = (message) => {
@@ -21,14 +22,30 @@ const fail = (message) => {
   process.exit(1);
 };
 
+// Lit le presse-papiers (le jeton copié avec le bouton « Copy » du portail Discord).
+function readClipboard() {
+  if (process.env.NOVA_CLIPBOARD_TEXT !== undefined) return process.env.NOVA_CLIPBOARD_TEXT; // tests
+  const commands = isWindows
+    ? [["powershell", ["-NoProfile", "-Command", "Get-Clipboard"]]]
+    : process.platform === "darwin"
+      ? [["pbpaste", []]]
+      : [["wl-paste", []], ["xclip", ["-selection", "clipboard", "-o"]], ["xsel", ["-b", "-o"]]];
+  for (const [cmd, args] of commands) {
+    const r = spawnSync(cmd, args, { encoding: "utf8" });
+    if (r.status === 0 && r.stdout) return r.stdout;
+  }
+  return "";
+}
+
 // Lecture du jeton sans l'afficher. Terminal interactif : saisie masquée ; sinon (redirection) : tout stdin.
 async function readToken() {
+  if (fromClipboard) return readClipboard();
   if (!process.stdin.isTTY) {
     let data = "";
     for await (const chunk of process.stdin) data += chunk;
     return data;
   }
-  process.stdout.write("Colle le nouveau jeton (clic droit pour coller, il ne s'affiche pas), puis appuie sur Entrée : ");
+  process.stdout.write("Colle le nouveau jeton (il ne s'affiche pas) puis Entrée — ou, si le collage ne marche pas, appuie directement sur Entrée pour utiliser le jeton que tu viens de copier : ");
   return new Promise((resolve) => {
     let value = "";
     process.stdin.setRawMode(true);
@@ -45,7 +62,7 @@ async function readToken() {
           process.stdin.pause();
           process.stdin.off("data", onData);
           process.stdout.write("\n");
-          return resolve(value);
+          return resolve(value.trim() ? value : readClipboard()); // Entrée seule = jeton du presse-papiers
         }
         if (ch === "\u007f" || ch === "\b") value = value.slice(0, -1);
         else value += ch;
@@ -59,7 +76,7 @@ async function readToken() {
 const token = (await readToken()).trim().replace(/^Bot\s+/i, "").replace(/\s+/g, "").replace(/^["']+|["']+$/g, "");
 
 // 1. Forme du jeton : trois blocs séparés par des points.
-if (!token) fail("Aucun jeton reçu. Copie-le d'abord dans le portail Discord (Bot > Reset Token > Copy), relance la commande, puis colle-le.");
+if (!token) fail(fromClipboard ? "Le presse-papiers est vide. Retourne dans le portail Discord, clique sur « Copy » à côté du jeton, puis relance : npm run jeton -- --presse-papiers" : "Aucun jeton reçu. Copie-le d'abord dans le portail Discord (Bot > Reset Token > Copy), relance la commande, puis colle-le.");
 if (!/^[\w-]{20,}\.[\w-]{5,}\.[\w-]{20,}$/.test(token)) {
   fail(`Ce n'est pas un jeton de bot (il fait ${token.length} caractères, avec trois blocs séparés par des points). Recopie-le avec le bouton « Copy » du portail Discord. Rien n'a été modifié.`);
 }
