@@ -49,3 +49,36 @@ function hardSplit(text, max) {
   if (rest) out.push(rest);
   return out;
 }
+
+// Découpe pour des ENCADRÉS (4096 caractères de texte maximum chacun). On coupe d'abord à chaque séparateur ═══
+// (une section = un encadré tant que ça tient), puis, si une section est trop longue, aux lignes vides.
+const isSeparator = (block) => !block.includes("\n") && /^[═─━]{5,}$/.test(block);
+
+export function splitForEmbeds(text, max = 4000) {
+  const blocks = String(text).replace(/\s+$/, "").split("\n\n");
+  const sections = [];
+  let current = [];
+  for (const b of blocks) {
+    if (isSeparator(b) && current.length) {
+      sections.push(current.join("\n\n"));
+      current = [];
+    }
+    current.push(b);
+  }
+  if (current.length) sections.push(current.join("\n\n"));
+
+  const out = [];
+  let acc = "";
+  for (const section of sections) {
+    for (const part of section.length > max ? splitText(section, max) : [section]) {
+      if (acc && acc.length + 2 + part.length > max) {
+        out.push(acc);
+        acc = part;
+      } else {
+        acc = acc ? `${acc}\n\n${part}` : part;
+      }
+    }
+  }
+  if (acc) out.push(acc);
+  return out;
+}

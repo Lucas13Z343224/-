@@ -417,10 +417,9 @@
     "rejoins-nous": ""
   },
   "liens_utiles": {
-    "_aide": "Texte publié tel quel par /panel-liens, une ligne du tableau = une ligne du message. Discord limite un message à 2000 caractères : le bot coupe automatiquement aux lignes vides (jamais au milieu d'un paragraphe) et publie les morceaux à la suite. Les aperçus de liens sont désactivés.",
+    "_aide": "Publié par /panel-liens dans un encadré à la couleur du serveur, avec le pied de page. « title » = titre de l'encadré, « text » = le texte (une ligne du tableau = une ligne du message). Un encadré est limité à 4096 caractères : le texte est coupé à chaque séparateur ═══ ou, sinon, aux lignes vides, en plusieurs encadrés dans le même message. Le pied de page est sur le dernier.",
+    "title": "🔗 LES RACCOURCIS ESSENTIELS POUR GÉRER VOTRE ACTIVITÉ EBAY & ETSY",
     "text": [
-      "# 🔗 LES RACCOURCIS ESSENTIELS POUR GÉRER VOTRE ACTIVITÉ EBAY & ETSY",
-      "",
       "Retrouvez ci-dessous tous les accès importants pour piloter vos boutiques eBay et Etsy, gérer vos ventes et intervenir rapidement sur vos comptes.",
       "",
       "═══════════════════════════════",
@@ -540,12 +539,11 @@
       "",
       "🚀 **Gardez ces raccourcis à portée de main pour simplifier la gestion quotidienne de vos boutiques eBay et Etsy !**"
     ],
-    "published": "✅ Les raccourcis ont été publiés dans {channel} ({count} messages)."
+    "published": "✅ Les raccourcis ont été publiés dans {channel}."
   },
   "dashboard": {
+    "title": "🎓 Accède à ta formation eBay & Etsy en 2 clics",
     "text": [
-      "# 🎓 Accède à ta formation eBay & Etsy en 2 clics",
-      "",
       "Toute ta formation Nova Club est sur ton **dashboard personnel** :",
       "",
       "✅ Les **37 vidéos** de la formation Dropshipping eBay & Etsy",
@@ -567,10 +565,9 @@
     "published": "✅ Le message du dashboard a été publié dans {channel}."
   },
   "faq_autopilot": {
-    "_aide": "Texte publié tel quel par /panel-faq-autopilot. Les :point_right: sont écrits 👉 (Discord n'affiche pas les raccourcis :nom: envoyés par un bot).",
+    "_aide": "Publié par /panel-faq-autopilot dans un encadré avec le pied de page. Les :point_right: sont écrits 👉 (Discord n'affiche pas les raccourcis :nom: envoyés par un bot).",
+    "title": "🔔 Questions fréquentes sur Nova Autopilot — eBay & Etsy 🔔",
     "text": [
-      "🔔 Questions fréquentes sur Nova Autopilot — eBay & Etsy 🔔",
-      "",
       "**Mon annonce reste en brouillon sur eBay ou Etsy**",
       "👉 **eBay** : vérifie que tes politiques (livraison, paiement, retour) sont bien configurées sur https://www.ebay.fr/bp/manage. Sans ça, publication bloquée.",
       "👉 **Etsy** : complète toutes les politiques boutique sur https://www.etsy.com/your/shops/me/policy-settings et active ton mode de paiement vendeur sur https://www.etsy.com/your/shops/me/finances/payment-account.",
@@ -601,6 +598,6 @@
       "**Gérer plusieurs boutiques en même temps**",
       "👉 Menu latéral du bot → clique sur la boutique active → **+ Ajouter une boutique** → connecte chaque compte eBay ou Etsy. Nova Autopilot gère **plusieurs boutiques eBay et Etsy en parallèle** depuis une seule interface."
     ],
-    "published": "✅ La FAQ Nova Autopilot a été publiée dans {channel} ({count} messages)."
+    "published": "✅ La FAQ Nova Autopilot a été publiée dans {channel}."
   }
 }

@@ -36,7 +36,7 @@ const isDenied = (err) => err instanceof DiscordError && (err.code === 50013 || 
 
 // Icône du pied de page = photo de profil du bot (le logo Nova Club). Si Discord ne la donne pas, pas d'icône.
 async function setFooterIcon(env, payload) {
-  const footer = payload.embeds?.[0]?.footer;
+  const footer = payload.embeds?.find((e) => e.footer && !e.footer.icon_url)?.footer;
   if (!footer) return;
   try {
     const me = await discord(env, "GET", "/users/@me");

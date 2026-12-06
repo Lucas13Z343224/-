@@ -127,15 +127,6 @@ async function handleCommand(interaction, env, ctx) {
   const channelId = interaction.data.options?.find((o) => o.name === "salon")?.value ?? interaction.channel_id;
   runDeferred(ctx, interaction, async (ready) => {
     const body = panel.build();
-    if (body._plain) {
-      // Texte brut : un message par morceau, publiés à la suite, sans aperçu de lien (SUPPRESS_EMBEDS).
-      for (const m of body._plain) {
-        await discord(env, "POST", `/channels/${channelId}/messages`, { body: { ...m, flags: 1 << 2, allowed_mentions: { parse: [] } } });
-      }
-      await ready;
-      await editOriginal(interaction, { content: fill(panel.published(), { channel: `<#${channelId}>`, count: body._plain.length }) });
-      return;
-    }
     const missingSalons = await resolveSalons(env, interaction, body);
     const published = await publishMessage(env, interaction, channelId, body);
     const lines = [fill(panel.published(), { channel: `<#${channelId}>` }), ...(await mediaLines(env, channelId, body, published))];
