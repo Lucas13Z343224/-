@@ -386,12 +386,12 @@ test("/panel-formation : encadré de texte, puis vidéo + bouton lien dans un 2e
   assert.ok(!e.description.includes("37 vidéos")); // pas de ligne de total dans cette version
   assert.match(e.description, /Prix : \*\*297 €\*\* \(paiement unique\)/);
   assert.match(e.description, /Lien : \[découvrir la formation\]\(https:\/\/novaclub\.eu\)/);
-  assert.match(e.description, /📦 \*\*Formation eBay\*\* : 5 modules · 27 vidéos · ~4h15/);
-  assert.match(e.description, /🧡 \*\*Formation Etsy\*\* : 4 modules · 10 vidéos · ~2h00/);
+  assert.match(e.description, /📦 \*\*Formation eBay\*\* : 5 modules · 25 vidéos · ~3h58/);
+  assert.match(e.description, /🧡 \*\*Formation Etsy\*\* : 4 modules · 9 vidéos · ~1h50/);
   assert.match(e.description, /Tu pars de zéro/);
   assert.match(e.description, /👥 \*\*Groupe Discord privé\*\* réservé aux élèves/);
   assert.match(e.description, /🔄 \*\*Mises à jour gratuites à vie\*\*/);
-  assert.match(e.description, /🎁 Bonus : \*\*1 mois offert\*\* de notre bot \*\*Nova Autopilot\*\*, puis 97 €\/mois ou 247 €\/trimestre, sans engagement\./);
+  assert.match(e.description, /🎁 Bonus : \*\*1 mois offert\*\* de notre bot \*\*Nova Autopilot\*\*, puis 57 €\/mois ou 147 €\/trimestre, sans engagement\./);
   assert.ok(e.description.endsWith("sans engagement.")); // le pied de page est un vrai footer, pas une ligne du texte
   assert.ok(!e.description.includes("[À COMPLÉTER]"));
   // pied de page : texte + logo (photo de profil du bot)
@@ -536,7 +536,7 @@ test("/panel-autopilot : présentation, bouton lien, aucune promesse de gains", 
   const { body } = await publish("panel-autopilot");
   const e = assertLayout(body, "banniere-autopilot", "🤖 Nova Autopilot");
   for (const word of ["Repère les best-sellers", "Crée tes fiches produit", "Passe tes commandes", "Renvoie les suivis"]) assert.match(e.description, new RegExp(word));
-  assert.match(e.description, /1 mois offert\*\* avec la formation, puis \*\*97 €\/mois\*\* ou \*\*247 €\/trimestre\*\*, sans engagement/);
+  assert.match(e.description, /1 mois offert\*\* avec la formation, puis \*\*57 €\/mois\*\* ou \*\*147 €\/trimestre\*\*, sans engagement/);
   assert.ok(e.description.includes("https://novaclub.eu/connexion.html")); // accès : connexion avec Discord
   assert.match(e.description, /ne garantit aucun résultat ni aucun revenu/);
   assert.equal(buttons(body)[0].url, "https://novaclub.eu/#autopilot");

@@ -161,7 +161,7 @@
     "_video_mode_aide": "\"apres\" = la vidéo (fichier .mp4 de public/) est envoyée dans un 2e message juste sous l'encadré, avec le bouton lien. \"image\" = retour en arrière : decouverte-formation.png dans un 2e encadré, bouton sous le message.",
     "video_url": "https://nova-club-bot.novaclub.workers.dev/decouverte-formation.mp4",
     "title": "🔥 Formation dropshipping eBay & Etsy",
-    "description": "🇫🇷 Découvre nos **2 formations complémentaires** pour vendre en dropshipping sur **eBay** et sur **Etsy**\n\nPrix : **{prix}** (paiement unique)\nLien : [découvrir la formation]({lien})\n\n📦 **Formation eBay** : 5 modules · 27 vidéos · ~4h15\n🧡 **Formation Etsy** : 4 modules · 10 vidéos · ~2h00\n\nTu pars de zéro : ouvre ta boutique, choisis tes produits et expédie sans stock.\n\n👥 **Groupe Discord privé** réservé aux élèves\n🔄 **Mises à jour gratuites à vie** : les leçons suivent les plateformes\n\n🎁 Bonus : **1 mois offert** de notre bot **Nova Autopilot**, puis 97 €/mois ou 247 €/trimestre, sans engagement.",
+    "description": "🇫🇷 Découvre nos **2 formations complémentaires** pour vendre en dropshipping sur **eBay** et sur **Etsy**\n\nPrix : **{prix}** (paiement unique)\nLien : [découvrir la formation]({lien})\n\n📦 **Formation eBay** : 5 modules · 25 vidéos · ~3h58\n🧡 **Formation Etsy** : 4 modules · 9 vidéos · ~1h50\n\nTu pars de zéro : ouvre ta boutique, choisis tes produits et expédie sans stock.\n\n👥 **Groupe Discord privé** réservé aux élèves\n🔄 **Mises à jour gratuites à vie** : les leçons suivent les plateformes\n\n🎁 Bonus : **1 mois offert** de notre bot **Nova Autopilot**, puis 57 €/mois ou 147 €/trimestre, sans engagement.",
     "prix": "297 €",
     "lien": "https://novaclub.eu",
     "button_label": "Découvrir la formation",
@@ -211,13 +211,6 @@
         "description": "le top pour rédiger tes fiches produits, tes titres SEO et générer des descriptions qui convertissent.",
         "link_label": "Créer un compte et en profiter dès maintenant",
         "url": "https://chatgpt.com/"
-      },
-      {
-        "emoji": "📸",
-        "name": "LTX Studio",
-        "description": "un très bon générateur d'images et de vidéos pour habiller tes fiches produits et créer des visuels qui attirent l'œil.",
-        "link_label": "Essayer maintenant",
-        "url": "https://ltx.studio/"
       },
       {
         "emoji": "📦",
@@ -297,7 +290,7 @@
     "published": "✅ Le panneau Nova Autopilot a été publié dans {channel}.",
     "features_title": "⚙️ Ce qu'il fait",
     "offer_title": "💶 Prix",
-    "offer": "**1 mois offert** avec la formation, puis **97 €/mois** ou **247 €/trimestre**, sans engagement. Tu peux l'arrêter à tout moment : la formation reste à toi.",
+    "offer": "**1 mois offert** avec la formation, puis **57 €/mois** ou **147 €/trimestre**, sans engagement. Tu peux l'arrêter à tout moment : la formation reste à toi.",
     "access_title": "🔑 Accès",
     "access": "Connecte-toi avec ton compte Discord : {connexion}",
     "connexion": "https://novaclub.eu/connexion.html"
