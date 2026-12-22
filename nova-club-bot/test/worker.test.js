@@ -489,11 +489,11 @@ test("vidéo : un fichier reconnu autre que video/mp4 est signalé", async () =>
 });
 
 
-test("/panel-outils : les 7 outils du serveur, avec leurs liens", async () => {
+test("/panel-outils : les 6 outils du serveur, avec leurs liens", async () => {
   const { body } = await publish("panel-outils");
   const e = assertLayout(body, "banniere-outils", "Outils indispensables pour votre business");
   const d = e.description;
-  assert.equal(d.match(/^[^\n]+ \*\*[^*]+\*\* : /gm).length, 7);
+  assert.equal(d.match(/^[^\n]+ \*\*[^*]+\*\* : /gm).length, 6);
   assert.ok(d.includes("💼 **LegalPlace** : pour lancer ton statut auto-entrepreneur et obtenir ton KBIS facilement et rapidement, sans paperasse.\n→ [Créer sa micro-entreprise](https://www.legalplace.fr/)"));
   assert.ok(d.includes("→ [20 $ de crédit offerts en cliquant ici](https://app.alura.io/sign-up?id=1109527)"));
   assert.ok(d.includes("→ [Télécharger dès maintenant](https://www.adspower.com/share/OoNKeb)"));
