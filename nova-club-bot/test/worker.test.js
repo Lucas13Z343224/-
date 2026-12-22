@@ -499,7 +499,7 @@ test("/panel-outils : les 6 outils du serveur, avec leurs liens", async () => {
   assert.ok(d.includes("→ [Télécharger dès maintenant](https://www.adspower.com/share/OoNKeb)"));
   assert.ok(d.includes("→ [Créer un compte dès maintenant](https://decodo.com/deals/residential-offer?utm_medium=affiliate&utm_source=NovaClub&fpr=novaclub)"));
   assert.ok(d.includes("💬 **ChatGPT** : le top pour rédiger tes fiches produits"));
-  assert.ok(d.includes("→ [Essayer maintenant](https://ltx.studio/)"));
+  assert.ok(!d.includes("→ [Essayer maintenant](https://ltx.studio/)"));
   assert.ok(d.includes("📦 **Parcels** : pour suivre tous tes colis en un seul endroit"));
   assert.ok(d.includes("→ [Suivre mes colis](https://parcelsapp.com/fr)"));
   assert.equal(e.footer.text, "NOVA CLUB | E-commerce");
